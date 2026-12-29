@@ -31,7 +31,6 @@ url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash
 
 payload = {
     "contents": [{"parts": [{"text": prompt}]}],
-    "tools": [{"google_search": {}}],
     "generationConfig": {"temperature": 0.4},
 }
 
