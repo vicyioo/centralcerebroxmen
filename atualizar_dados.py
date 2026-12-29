@@ -31,7 +31,11 @@ url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash
 
 payload = {
     "contents": [{"parts": [{"text": prompt}]}],
-    "generationConfig": {"temperature": 0.4},
+    "generationConfig": {
+        "temperature": 0.4,
+        "responseMimeType": "application/json",
+        "maxOutputTokens": 8192,
+    },
 }
 
 req = request.Request(
