@@ -1,14 +1,185 @@
 {
   "atualizado_em": "2026-12-29",
   "temas": [
-    { "id": "ia", "nome": "IA & Modelos", "cor": "#7C5CFF", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
-    { "id": "produto", "nome": "Produto & UX", "cor": "#00D4B4", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
-    { "id": "negocios", "nome": "Negócios", "cor": "#FFB020", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
-    { "id": "ciencia", "nome": "Ciência", "cor": "#4DA3FF", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
-    { "id": "cultura", "nome": "Cultura", "cor": "#FF5C8A", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
-    { "id": "ferramentas", "nome": "Ferramentas", "cor": "#8CE99A", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
-    { "id": "economia", "nome": "Economia", "cor": "#FFD43B", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
-    { "id": "audio", "nome": "Áudio & Acústica", "cor": "#B197FC", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
-    { "id": "radar", "nome": "Radar Geral", "cor": "#66D9E8", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] }
+    {
+      "id": "ia",
+      "nome": "IA & Modelos",
+      "cor": "#7C5CFF",
+      "kpi": "99.4%",
+      "resumo": "Modelos de raciocínio avançado atingem novos patamares de precisão em benchmarks autônomos de engenharia de software.",
+      "tldr": "IA autônoma consolida-se como co-piloto padrão em sistemas críticos de infraestrutura.",
+      "fato": "Lançamento de benchmarks para agentes de IA que operam sem intervenção humana por mais de 72 horas.",
+      "analise": "A transição de assistentes reativos para agentes autônomos muda fundamentalmente a arquitetura de desenvolvimento de software.",
+      "noticias": [
+        {
+          "titulo": "Agentes autônomos superam marcos em desenvolvimento de código",
+          "link": "https://exemplo.com/ia-1"
+        },
+        {
+          "titulo": "O impacto dos modelos de raciocínio profundo na computação em nuvem",
+          "link": "https://exemplo.com/ia-2"
+        }
+      ]
+    },
+    {
+      "id": "produto",
+      "nome": "Produto & UX",
+      "cor": "#00D4B4",
+      "kpi": "+45%",
+      "resumo": "Interfaces adaptativas baseadas em intenção substituem menus tradicionais em aplicativos de grande escala.",
+      "tldr": "UX invisível e interfaces conversacionais contextuais tornam-se o padrão de mercado.",
+      "fato": "Principais plataformas mobile adotam navegação totalmente guiada por intenção do usuário.",
+      "analise": "O design de produto agora foca na gestão de expectativas do usuário diante de fluxos gerados dinamicamente por IA.",
+      "noticias": [
+        {
+          "titulo": "O fim dos menus fixos: como a IA está redesenhando o mobile",
+          "link": "https://exemplo.com/produto-1"
+        },
+        {
+          "titulo": "Métricas de usabilidade para produtos gerados em tempo real",
+          "link": "https://exemplo.com/produto-2"
+        }
+      ]
+    },
+    {
+      "id": "negocios",
+      "nome": "Negócios",
+      "cor": "#FFB020",
+      "kpi": "$4.2B",
+      "resumo": "Consolidação de ecossistemas corporativos focados em soberania de dados e agentes proprietários.",
+      "tldr": "Empresas priorizam infraestrutura de IA privada em detrimento de soluções genéricas de prateleira.",
+      "fato": "Grandes corporações reportam ROI mensurável em automação de processos ponta a ponta.",
+      "analise": "O valor de mercado deslocou-se definitivamente para quem possui dados proprietários estruturados e canais de distribuição.",
+      "noticias": [
+        {
+          "titulo": "Fusões e aquisições no setor de infraestrutura de dados em alta",
+          "link": "https://exemplo.com/negocios-1"
+        },
+        {
+          "titulo": "Como o ROI de IA deixou de ser promessa e virou balanço contábil",
+          "link": "https://exemplo.com/negocios-2"
+        }
+      ]
+    },
+    {
+      "id": "ciencia",
+      "nome": "Ciência",
+      "cor": "#4DA3FF",
+      "kpi": "10x",
+      "resumo": "Simulações moleculares aceleradas por computação quântica e IA abrem caminhos para novos materiais.",
+      "tldr": "Descoberta científica de materiais supercondutores ganha velocidade inédita com simulações híbridas.",
+      "fato": "Laboratórios internacionais publicam resultados de novos compostos desenvolvidos em tempo recorde.",
+      "analise": "A intersecção entre física quântica e aprendizado de máquina está comprimindo décadas de pesquisa em meses.",
+      "noticias": [
+        {
+          "titulo": "Simulações quânticas revolucionam a ciência dos materiais",
+          "link": "https://exemplo.com/ciencia-1"
+        },
+        {
+          "titulo": "Novos horizontes na captura avançada de carbono",
+          "link": "https://exemplo.com/ciencia-2"
+        }
+      ]
+    },
+    {
+      "id": "cultura",
+      "nome": "Cultura",
+      "cor": "#FF5C8A",
+      "kpi": "68%",
+      "resumo": "Cresce o consumo de experiências de entretenimento interativo co-criadas entre humanos e inteligência artificial.",
+      "tldr": "Narrativas dinâmicas e mundos virtuais hiper-personalizados redefinem a indústria cultural.",
+      "fato": "Lançamento de blockbusters narrativos onde cada espectador vivencia um desfecho único gerado em tempo real.",
+      "analise": "A barreira entre autor, obra e público dissolve-se em ecossistemas de mídia imersivos e responsivos.",
+      "noticias": [
+        {
+          "titulo": "O cinema interativo e a nova era das narrativas generativas",
+          "link": "https://exemplo.com/cultura-1"
+        },
+        {
+          "titulo": "Como os museus estão integrando realidade mista e IA generativa",
+          "link": "https://exemplo.com/cultura-2"
+        }
+      ]
+    },
+    {
+      "id": "ferramentas",
+      "nome": "Ferramentas",
+      "cor": "#8CE99A",
+      "kpi": "350k",
+      "resumo": "Plataformas de desenvolvimento all-in-one com foco em agentes de IA dominam o ecossistema de produtividade.",
+      "tldr": "Ferramentas de orchestragem de múltiplos modelos tornam-se indispensáveis para engenheiros.",
+      "fato": "Adoção massiva de IDEs impulsionadas por agentes autônomos de desenvolvimento.",
+      "analise": "A produtividade individual disparou, deslocando o gargalo de engenharia para a fase de arquitetura e validação.",
+      "noticias": [
+        {
+          "titulo": "Comparativo das melhores suites de desenvolvimento com agentes em 2026",
+          "link": "https://exemplo.com/ferramentas-1"
+        },
+        {
+          "titulo": "Novas ferramentas de segurança para código gerado por IA",
+          "link": "https://exemplo.com/ferramentas-2"
+        }
+      ]
+    },
+    {
+      "id": "economia",
+      "nome": "Economia",
+      "cor": "#FFD43B",
+      "kpi": "3.1%",
+      "resumo": "Crescimento global sustentado por ganhos de produtividade impulsionados por automação avançada.",
+      "tldr": "Mercados financeiros ajustam-se a uma nova matriz produtiva de baixo custo operacional.",
+      "fato": "Bancos centrais destacam o impacto desinflacionário dos ganhos de eficiência tecnológica.",
+      "analise": "A economia global entra em um ciclo onde a escala operacional já não exige crescimento linear de força de trabalho.",
+      "noticias": [
+        {
+          "titulo": "O impacto da automação na inflação e produtividade global",
+          "link": "https://exemplo.com/economia-1"
+        },
+        {
+          "titulo": "Investimentos globais em transição energética e tecnológica batem recorde",
+          "link": "https://exemplo.com/economia-2"
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "nome": "Áudio & Acústica",
+      "cor": "#B197FC",
+      "kpi": "24-bit",
+      "resumo": "Sistemas de áudio espacial generativo transformam a produção musical e dublagem em tempo real.",
+      "tldr": "Síntese de voz hiper-realista e tradução simultânea com preservação de timbre ganham escala comercial.",
+      "fato": "Plataformas de streaming adotam masterização automatizada baseada em percepção acústica neural.",
+      "analise": "A tecnologia de áudio agora permite personalização total da paisagem sonora conforme o ambiente do ouvinte.",
+      "noticias": [
+        {
+          "titulo": "A revolução da tradução de voz com preservação de identidade sonora",
+          "link": "https://exemplo.com/audio-1"
+        },
+        {
+          "titulo": "O futuro da mixagem espacial em fones de ouvido inteligentes",
+          "link": "https://exemplo.com/audio-2"
+        }
+      ]
+    },
+    {
+      "id": "radar",
+      "nome": "Radar Geral",
+      "cor": "#66D9E8",
+      "kpi": "24/7",
+      "resumo": "Monitoramento contínuo de tendências aponta convergência acelerada entre biotecnologia e computação.",
+      "tldr": "O cruzamento de dados biológicos e inteligência artificial lidera as apostas de longo prazo para 2027.",
+      "fato": "Aumento expressivo de patentes registradas na interface entre biologia sintética e algoritmos.",
+      "analise": "O radar aponta que o próximo grande salto de disrupção virá da bioinformática aplicada em escala industrial.",
+      "noticias": [
+        {
+          "titulo": "Tendências globais para a próxima década tecnológica",
+          "link": "https://exemplo.com/radar-1"
+        },
+        {
+          "titulo": "A convergência entre biotecnologia e IA entra no radar dos grandes fundos",
+          "link": "https://exemplo.com/radar-2"
+        }
+      ]
+    }
   ]
 }
