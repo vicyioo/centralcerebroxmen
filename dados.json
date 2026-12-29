@@ -1,0 +1,14 @@
+{
+  "atualizado_em": "2026-12-29",
+  "temas": [
+    { "id": "ia", "nome": "IA & Modelos", "cor": "#7C5CFF", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
+    { "id": "produto", "nome": "Produto & UX", "cor": "#00D4B4", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
+    { "id": "negocios", "nome": "Negócios", "cor": "#FFB020", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
+    { "id": "ciencia", "nome": "Ciência", "cor": "#4DA3FF", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
+    { "id": "cultura", "nome": "Cultura", "cor": "#FF5C8A", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
+    { "id": "ferramentas", "nome": "Ferramentas", "cor": "#8CE99A", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
+    { "id": "economia", "nome": "Economia", "cor": "#FFD43B", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
+    { "id": "audio", "nome": "Áudio & Acústica", "cor": "#B197FC", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] },
+    { "id": "radar", "nome": "Radar Geral", "cor": "#66D9E8", "kpi": "0", "resumo": "", "tldr": "", "fato": "", "analise": "", "noticias": [] }
+  ]
+}
