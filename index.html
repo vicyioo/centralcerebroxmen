@@ -372,6 +372,7 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
+
     textarea.note-area {
       width: 100%;
       min-height: 84px;
@@ -534,7 +535,7 @@
       "ciencia",
       "radar-geral",
       "politica",
-      "economia"
+      "economia",
       "educacao"
     ];
 
@@ -547,9 +548,26 @@
       "economia": "Radar do Mundo",
       "ciencia": "Pessoal & Estudo",
       "cultura": "Cultura & Repertório",
-      "entretenimento": "Cultura & Repertório"
-      "educacao": "Pessoal & Estudos"
+      "entretenimento": "Cultura & Repertório",
+      "educacao": "Pessoal & Estudo"
     };
+
+    const DOMINIOS_BLOQUEADOS = [
+      "kineticharbor.com",
+      "exemplo.com",
+      "example.com"
+    ];
+
+    const DOMINIOS_OFICIAIS_PERMITIDOS = [
+      "gov.br",
+      "inep.gov.br",
+      "capes.gov.br",
+      "fnde.gov.br"
+    ];
+
+    const PARAMS_SUSPEITOS = [
+      "tkn", "token", "redirect", "redir", "url", "next", "target", "goto", "out", "clickid"
+    ];
 
     const STORAGE_KEYS = {
       notes: "radar_vic_notes_v1",
@@ -573,6 +591,53 @@
       clearTimeout(toast._t);
       toast._t = setTimeout(() => el.classList.remove("show"), 2400);
     };
+
+    function matchesDomain(hostname, domain) {
+      return hostname === domain || hostname.endsWith(`.${domain}`);
+    }
+
+    function avaliarLinkNoticia(rawUrl, opcoes = {}) {
+      const { exigirOficial = false } = opcoes;
+
+      if (!rawUrl || typeof rawUrl !== "string") {
+        return { valido: false, oficial: false, url: "", hostname: "", motivo: "sem link" };
+      }
+
+      let parsed;
+      try {
+        parsed = new URL(rawUrl.trim());
+      } catch (_) {
+        return { valido: false, oficial: false, url: "", hostname: "", motivo: "URL inválida" };
+      }
+
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        return { valido: false, oficial: false, url: "", hostname: "", motivo: "protocolo inválido" };
+      }
+
+      const hostname = parsed.hostname.replace(/^www\./, "").toLowerCase();
+
+      if (DOMINIOS_BLOQUEADOS.some((d) => matchesDomain(hostname, d))) {
+        return { valido: false, oficial: false, url: "", hostname, motivo: "domínio bloqueado" };
+      }
+
+      const pathLower = parsed.pathname.toLowerCase();
+      const temRotaRedirect = /\/(redirect|redir|out|go|jump|r)\b/.test(pathLower);
+      const temParamSuspeito = [...parsed.searchParams.keys()].some((chave) =>
+        PARAMS_SUSPEITOS.includes(chave.toLowerCase())
+      );
+
+      if (temRotaRedirect || temParamSuspeito) {
+        return { valido: false, oficial: false, url: "", hostname, motivo: "redirecionamento ou token" };
+      }
+
+      const oficial = DOMINIOS_OFICIAIS_PERMITIDOS.some((d) => matchesDomain(hostname, d));
+
+      if (exigirOficial && !oficial) {
+        return { valido: false, oficial: false, url: "", hostname, motivo: "fora da lista oficial" };
+      }
+
+      return { valido: true, oficial, url: parsed.toString(), hostname, motivo: "ok" };
+    }
 
     function getMergedNews(topic) {
       return Array.isArray(topic?.noticias) ? topic.noticias : [];
@@ -725,38 +790,38 @@
       document.getElementById("modalNote").value = state.notes[id] || "";
 
       const newsEl = document.getElementById("modalNews");
- const exigirOficialNoTema = t.id === "educacao" || Boolean(t.apenasOficiais);
+      const exigirOficialNoTema = t.id === "educacao" || Boolean(t.apenasOficiais);
 
-newsEl.innerHTML = (t.noticias || []).map((n) => {
-  if (typeof n === "string") {
-    return `<li class="news-item"><span>${n}</span></li>`;
-  }
+      newsEl.innerHTML = (t.noticias || []).map((n) => {
+        if (typeof n === "string") {
+          return `<li class="news-item"><span>${n}</span></li>`;
+        }
 
-  const titulo = n.titulo || n.texto || "Notícia";
-  const miniTexto = n.resumo || n.descricao || "";
-  const fonteFallback = (n.fonte || "").trim();
-  const check = avaliarLinkNoticia(n.link, { exigirOficial: exigirOficialNoTema });
+        const titulo = n.titulo || n.texto || "Notícia";
+        const miniTexto = n.resumo || n.descricao || "";
+        const fonteFallback = (n.fonte || "").trim();
+        const check = avaliarLinkNoticia(n.link, { exigirOficial: exigirOficialNoTema });
 
-  if (!check.valido) {
-    return `
-      <li class="news-item">
-        <span>${titulo}</span>
-        ${miniTexto ? `<span class="news-meta">${miniTexto}</span>` : ""}
-        <span class="news-meta">${check.hostname || fonteFallback || "Fonte"} · bloqueado (${check.motivo})</span>
-      </li>
-    `;
-  }
+        if (!check.valido) {
+          return `
+            <li class="news-item">
+              <span>${titulo}</span>
+              ${miniTexto ? `<span class="news-meta">${miniTexto}</span>` : ""}
+              <span class="news-meta">${check.hostname || fonteFallback || "Fonte"} · bloqueado (${check.motivo})</span>
+            </li>
+          `;
+        }
 
-  const selo = check.oficial ? `Oficial · ${check.hostname}` : (fonteFallback || check.hostname);
+        const selo = check.oficial ? `Oficial · ${check.hostname}` : (fonteFallback || check.hostname);
 
-  return `
-    <li class="news-item">
-      <a class="news-link" href="${check.url}" target="_blank" rel="noopener noreferrer">${titulo} ↗</a>
-      ${miniTexto ? `<span class="news-meta">${miniTexto}</span>` : ""}
-      <span class="news-meta">${selo}</span>
-    </li>
-  `;
-}).join("");
+        return `
+          <li class="news-item">
+            <a class="news-link" href="${check.url}" target="_blank" rel="noopener noreferrer">${titulo} ↗</a>
+            ${miniTexto ? `<span class="news-meta">${miniTexto}</span>` : ""}
+            <span class="news-meta">${selo}</span>
+          </li>
+        `;
+      }).join("");
 
       document.getElementById("modalBackdrop").classList.add("open");
     }
@@ -850,36 +915,3 @@ newsEl.innerHTML = (t.noticias || []).map((n) => {
     document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("modalBackdrop").classList.remove("open"));
     document.getElementById("saveNoteBtn").addEventListener("click", () => {
       const id = state.activeTopicId;
-      if (!id) return;
-      state.notes[id] = document.getElementById("modalNote").value;
-      localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(state.notes));
-      renderCards();
-      toast("Nota salva!");
-    });
-    document.getElementById("copyNotionBtn").addEventListener("click", async () => {
-      const t = state.topics.find((x) => x.id === state.activeTopicId);
-      if (!t) return;
-      const texto = `### ${t.nome} (${t.grupo})\n**TL;DR:** ${t.tldr}\n**Análise:** ${t.analise}\n**Nota:** ${document.getElementById("modalNote").value || "-"}`;
-      await navigator.clipboard?.writeText(texto);
-      toast("Resumo copiado para o Notion!");
-    });
-
-    document.getElementById("menuBtn").addEventListener("click", () => {
-      document.getElementById("sidebar").classList.toggle("open");
-      document.getElementById("backdrop").classList.toggle("open");
-    });
-    document.getElementById("backdrop").addEventListener("click", () => {
-      document.getElementById("sidebar").classList.remove("open");
-      document.getElementById("backdrop").classList.remove("open");
-    });
-    document.getElementById("topBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-
-    renderPalette();
-    const savedTitle = localStorage.getItem(STORAGE_KEYS.title);
-    if (savedTitle) applyTitle(savedTitle);
-    const savedBg = localStorage.getItem(STORAGE_KEYS.bg);
-    if (savedBg) applyBg(savedBg);
-    loadData("padrão");
-  </script>
-</body>
-</html>
