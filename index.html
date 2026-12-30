@@ -3,440 +3,799 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cérebro X-Men — Briefing Diário</title>
+  <title>Radar da Vic — Central de Conhecimento</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #131722;
-      --surface-hover: #1a2030;
-      --sidebar-bg: rgba(15, 19, 29, 0.94);
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f3f5f8;
-      --muted: #9aa4b2;
-      --accent: #7c5cff;
-      --accent-2: #00d4ff;
+      --bg: #141216;
+      --surface: #1c1921;
+      --surface-2: #24202b;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f5f3f7;
+      --muted: #b6b0bf;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --rose: #9f1239;
+      --gold: #f5c26b;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
 
     body {
-      background: radial-gradient(circle at top right, rgba(124, 92, 255, 0.16), transparent 42%),
-                  radial-gradient(circle at bottom left, rgba(0, 212, 255, 0.10), transparent 42%),
-                  var(--bg);
+      background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
+      line-height: 1.45;
     }
 
-    .layout {
+    .app-shell {
       display: grid;
-      grid-template-columns: 235px minmax(0, 1fr);
+      grid-template-columns: 248px minmax(0, 1fr);
       min-height: 100vh;
     }
 
-    /* Barra lateral fixa / deslizante */
+    /* Sidebar deslizante */
     .sidebar {
       position: sticky;
       top: 0;
       height: 100vh;
       overflow-y: auto;
-      background: var(--sidebar-bg);
-      backdrop-filter: blur(12px);
+      background: rgba(20, 18, 22, 0.96);
       border-right: 1px solid var(--border);
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      z-index: 30;
+      gap: 12px;
+      z-index: 40;
     }
 
-    .brand {
-      padding: 4px 8px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #fff, #b8aaff, #6ce6ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-sub {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .nav-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      padding: 0 8px;
-    }
-
-    .nav-list {
+    .sidebar-head {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--gold);
     }
 
-    .nav-item {
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-btn {
       width: 100%;
-      text-align: left;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 9px 10px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      cursor: pointer;
       display: flex;
       align-items: center;
       gap: 9px;
-      transition: all 0.18s ease;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: left;
+      cursor: pointer;
     }
 
-    .nav-item:hover {
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--surface-2);
       color: var(--text);
-      background: var(--surface-hover);
+      border-color: rgba(255,255,255,0.14);
     }
 
-    .nav-item.active {
-      color: #fff;
-      background: rgba(124, 92, 255, 0.20);
-      border-color: rgba(124, 92, 255, 0.45);
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      flex-shrink: 0;
-      background: var(--accent);
-    }
-
-    /* Barra mobile / embed estreito */
-    .mobile-bar {
+    .mobile-toggle {
       display: none;
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(11, 13, 18, 0.94);
-      backdrop-filter: blur(10px);
+      z-index: 50;
+      background: rgba(20, 18, 22, 0.96);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 16px;
+      gap: 10px;
       align-items: center;
-      justify-content: space-between;
-    }
-
-    .menu-btn {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
-      cursor: pointer;
     }
 
     .backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 25;
+      background: rgba(0,0,0,0.6);
+      z-index: 35;
     }
 
-    /* Área principal em grade de cartões */
     .main {
-      padding: 24px 26px 40px;
+      max-width: 1240px;
       width: 100%;
+      margin: 0 auto;
+      padding: 28px 26px 64px;
     }
 
-    header {
-      margin-bottom: 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
-    header h1 {
-      font-size: 1.45rem;
+    .pill {
+      font-size: 0.74rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
     }
 
-    .subtitle {
+    .pill-teal { background: rgba(15, 118, 110, 0.28); border-color: rgba(45, 212, 191, 0.35); color: #99f6e4; }
+    .pill-amber { background: rgba(180, 83, 9, 0.28); border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+
+    h1 { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; }
+
+    .lead {
       color: var(--muted);
-      font-size: 0.86rem;
-      margin-top: 4px;
+      margin-top: 8px;
+      font-size: 0.98rem;
+      max-width: 860px;
     }
 
-    .grid {
+    code.inline {
+      background: var(--surface-2);
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #fde68a;
+      font-size: 0.88em;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-teal { background: #0d5c57; border-color: #14b8a6; }
+    .btn-amber { background: #78350f; border-color: #f59e0b; }
+    .btn-rose { background: #4c0d22; border-color: #fb7185; }
+    .btn-gold { background: var(--gold); color: #141216; border-color: var(--gold); }
+
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .hex-input { width: 120px; min-width: 100px; flex: 0 0 auto; font-family: monospace; }
+
+    .notes-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px;
-      align-items: stretch;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .note-item { display: flex; gap: 10px; font-size: 0.86rem; color: var(--muted); }
+    .note-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+
+    .palette-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.22); cursor: pointer;
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 22px 0;
+    }
+
+    .filter-chip {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .filter-chip.active { background: var(--gold); color: #141216; border-color: var(--gold); }
+
+    .search-input {
+      margin-left: auto;
+      min-width: 230px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
     }
 
     .card {
-      scroll-margin-top: 20px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
+      border-top: 4px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      gap: 10px;
+      scroll-margin-top: 24px;
     }
 
-    .card:hover {
-      transform: translateY(-2px);
-      background: var(--surface-hover);
-      border-color: rgba(124, 92, 255, 0.45);
-    }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .badge {
-      font-size: 0.72rem;
+    .cat-badge {
+      font-size: 0.76rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
+      color: #141216;
+      background: #f5c26b;
     }
 
-    .summary {
-      color: #cbd5e1;
-      font-size: 0.9rem;
-      line-height: 1.5;
+    .details-btn {
+      background: rgba(15, 118, 110, 0.25);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      color: #99f6e4;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .news-list {
-      list-style: none;
+    .card h2 { font-size: 1.35rem; font-weight: 800; }
+    .card-sub { font-size: 0.84rem; font-weight: 700; color: #2dd4bf; }
+    .card-desc { color: var(--muted); font-size: 0.94rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 80;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open { display: flex; align-items: center; justify-content: center; }
+
+    .modal {
+      width: min(760px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+      gap: 14px;
     }
 
-    .news-list li {
-      font-size: 0.84rem;
-      line-height: 1.42;
-      color: #d6deeb;
+    .modal-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.92rem;
     }
 
-    .news-list a {
-      color: var(--accent-2);
-      text-decoration: none;
+    .modal-news { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .modal-news a { color: #67e8f9; text-decoration: none; }
+    .modal-news a:hover { text-decoration: underline; }
+
+    textarea.note-area {
+      width: 100%;
+      min-height: 84px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      color: var(--text);
+      font-family: inherit;
     }
 
-    .news-list a:hover { text-decoration: underline; }
-
-    .loading, .error {
-      text-align: center;
-      color: var(--muted);
-      padding: 40px;
-      grid-column: 1 / -1;
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 100;
+      pointer-events: none;
     }
 
-    @media (max-width: 820px) {
-      .layout { grid-template-columns: 1fr; }
-      .mobile-bar { display: flex; }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .mobile-toggle { display: flex; }
       .sidebar {
         position: fixed;
-        left: -260px;
-        top: 0;
-        width: 245px;
+        left: -270px;
+        width: 260px;
         transition: left 0.22s ease;
       }
-
       .sidebar.open { left: 0; }
       .backdrop.open { display: block; }
-      .card { scroll-margin-top: 72px; }
-      .main { padding: 18px 16px 32px; }
+      .search-input { margin-left: 0; width: 100%; }
     }
   </style>
 </head>
 <body>
-  <div class="mobile-bar">
-    <button class="menu-btn" id="menuBtn" type="button">☰ Temas</button>
-    <span style="font-size:0.88rem;font-weight:600;">Cérebro X-Men</span>
+  <div class="mobile-toggle">
+    <button class="btn" id="menuBtn" type="button">☰ Temas</button>
+    <strong id="mobileTitle">Radar da Vic</strong>
   </div>
   <div class="backdrop" id="backdrop"></div>
 
-  <div class="layout">
+  <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-title">Cérebro X-Men</div>
-        <div class="brand-sub" id="sidebarDate">Briefing diário</div>
+      <div class="sidebar-head">
+        <span>Navegação</span>
+        <button class="details-btn" id="topBtn" type="button">Topo</button>
       </div>
-      <div class="nav-label">Temas</div>
-      <nav class="nav-list" id="navList"></nav>
+      <nav class="nav-list" id="sidebarNav"></nav>
     </aside>
 
     <main class="main">
-      <header>
-        <h1>Painel de Notícias</h1>
-        <div class="subtitle" id="updatedAt">Carregando briefing diário...</div>
-      </header>
-
-      <div class="grid" id="grid">
-        <div class="loading">Carregando notícias...</div>
+      <div class="meta-row">
+        <span class="pill pill-teal">BRIEFING DIÁRIO · 08:00</span>
+        <span class="pill pill-amber" id="briefingDate">Briefing: carregando...</span>
+        <span class="pill" id="sourcePill">Fonte: padrão</span>
       </div>
+
+      <h1 id="panelTitle">Radar da Vic — Central de Conhecimento</h1>
+      <p class="lead">
+        Painel Dark Vivid com leitura automática de <code class="inline">./dados.json</code>, modal com TL;DR, Fato vs. Análise e envio rápido para o Notion.
+      </p>
+
+      <div class="actions-bar">
+        <button class="btn btn-teal" id="reloadBtn" type="button">Recarregar dados.json</button>
+        <button class="btn" id="fullscreenBtn" type="button">Tela cheia</button>
+        <button class="btn" id="copyLinkBtn" type="button">Copiar link</button>
+        <button class="btn" id="exportJsonBtn" type="button">Exportar JSON</button>
+        <button class="btn btn-amber" id="importJsonBtn" type="button">Importar JSON</button>
+        <input type="file" id="importFileInput" accept="application/json" hidden />
+        <button class="btn btn-rose" id="clearNotesBtn" type="button">Limpar rascunhos</button>
+      </div>
+
+      <section class="panel-box">
+        <div>
+          <div class="field-label">Renomear painel ao vivo</div>
+          <div class="row-inline">
+            <input class="input" id="renameInput" type="text" value="Radar da Vic — Central de Conhecimento" />
+            <button class="btn btn-gold" id="saveTitleBtn" type="button">Salvar</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">HEX de fundo escuro (padrão #141216)</div>
+          <div class="row-inline">
+            <input type="color" id="colorPicker" value="#141216" style="width:44px;height:38px;border:none;background:transparent;cursor:pointer;" />
+            <input class="input hex-input" id="hexInput" type="text" value="#141216" />
+            <button class="btn" id="applyHexBtn" type="button">Aplicar HEX</button>
+            <button class="btn" id="resetHexBtn" type="button">Resetar</button>
+          </div>
+        </div>
+
+        <div class="notes-grid">
+          <div class="note-item">
+            <span class="note-dot" style="background:#f59e0b;"></span>
+            <div><strong>Notas locais (localStorage):</strong> ficam salvas apenas neste navegador e são preservadas ao recarregar <code class="inline">dados.json</code> ou importar um JSON.</div>
+          </div>
+          <div class="note-item">
+            <span class="note-dot" style="background:#14b8a6;"></span>
+            <div><strong>Atualização automática no GitHub Pages:</strong> atualize apenas <code class="inline">dados.json</code> no repositório; o <code class="inline">index.html</code> busca ele com <code class="inline">cache: 'no-store'</code>.</div>
+          </div>
+        </div>
+
+        <div class="palette-row" id="paletteRow">
+          <span class="field-label" style="margin:0 4px 0 0;">PALETA:</span>
+        </div>
+      </section>
+
+      <div class="filters-bar">
+        <button class="filter-chip active" data-group="Todos" type="button">Todos</button>
+        <button class="filter-chip" data-group="Radar do Mundo" type="button">Radar do Mundo</button>
+        <button class="filter-chip" data-group="Cultura & Repertório" type="button">Cultura & Repertório</button>
+        <button class="filter-chip" data-group="Pessoal & Estudo" type="button">Pessoal & Estudo</button>
+        <input class="search-input" id="searchInput" type="search" placeholder="Filtrar por tema, órgão, link..." />
+      </div>
+
+      <section class="cards-grid" id="cardsGrid"></section>
     </main>
   </div>
 
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="card-top">
+        <span class="cat-badge" id="modalBadge">Tema</span>
+        <button class="btn" id="closeModalBtn" type="button">Fechar</button>
+      </div>
+      <h2 id="modalTitle"></h2>
+      <div class="card-sub" id="modalSub"></div>
+      <div class="modal-box"><strong>TL;DR:</strong> <span id="modalTldr"></span></div>
+      <div class="modal-box"><strong>Fato vs. Análise:</strong> <span id="modalAnalysis"></span></div>
+      <ul class="modal-news" id="modalNews"></ul>
+      <div>
+        <div class="field-label">Anotação local</div>
+        <textarea class="note-area" id="modalNote" placeholder="Escreva suas anotações para este tema..."></textarea>
+      </div>
+      <div class="row-inline">
+        <button class="btn btn-gold" id="saveNoteBtn" type="button">Salvar nota</button>
+        <button class="btn btn-teal" id="copyNotionBtn" type="button">Copiar resumo para Notion</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    const CORES_TEMA = {
-      politica: "#ff5c8a",
-      entretenimento: "#a855f7",
-      tecnologia: "#00d4ff",
-      negocios: "#ffb020",
-      livros: "#38bdf8",
-      musica: "#10b981",
-      filosofia: "#f472b6",
-      faculdade: "#818cf8"
+    const PALETTE = ["#f3c6e8","#bfe3e8","#f8d6a7","#ef6b9b","#f4724f","#f6ebb6","#d9f2b4","#f59e0b","#4a3519","#0d9488","#5eead4","#f5b7c2"];
+    const GROUP_BY_ID = {
+      politica: "Radar do Mundo",
+      negocios: "Radar do Mundo",
+      tecnologia: "Radar do Mundo",
+      entretenimento: "Cultura & Repertório",
+      musica: "Cultura & Repertório",
+      livros: "Cultura & Repertório",
+      filosofia: "Pessoal & Estudo",
+      faculdade: "Pessoal & Estudo"
     };
 
-    let todosTemas = [];
-    let ativoId = "todos";
+    const STORAGE_KEYS = {
+      notes: "radar_vic_notes_v1",
+      title: "radar_vic_title_v1",
+      bg: "radar_vic_bg_v1"
+    };
 
-    const sidebar = document.getElementById("sidebar");
-    const backdrop = document.getElementById("backdrop");
-    const menuBtn = document.getElementById("menuBtn");
+    let state = {
+      raw: {},
+      topics: [],
+      group: "Todos",
+      query: "",
+      activeTopicId: null,
+      notes: JSON.parse(localStorage.getItem(STORAGE_KEYS.notes) || "{}")
+    };
 
-    function fecharMenu() {
-      sidebar.classList.remove("open");
-      backdrop.classList.remove("open");
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    };
+
+    function normalizeTopics(data) {
+      const source = Array.isArray(data)
+        ? data
+        : Array.isArray(data.temas) ? data.temas
+        : Array.isArray(data.topics) ? data.topics
+        : Object.entries(data || {})
+            .filter(([k, v]) => v && typeof v === "object" && !Array.isArray(v))
+            .map(([k, v]) => ({ id: k, ...v }));
+
+      return source.map((item, idx) => {
+        const id = (item.id || item.slug || item.nome || `tema-${idx}`).toString().toLowerCase();
+        const nome = item.nome || item.titulo || item.title || id;
+        const grupo = item.grupo || item.categoria || GROUP_BY_ID[id] || "Radar do Mundo";
+        const cor = item.cor || PALETTE[idx % PALETTE.length];
+        const noticias = Array.isArray(item.noticias) ? item.noticias : (Array.isArray(item.itens) ? item.itens : []);
+        return {
+          id,
+          nome,
+          grupo,
+          cor,
+          subtitulo: item.subtitulo || item.tag || item.foco || "Briefing · Curadoria RSS",
+          resumo: item.resumo || item.descricao || item.tldr || "",
+          tldr: item.tldr || item.resumo || "",
+          analise: item.fato_vs_analise || item.analise || "Fato baseado nos feeds RSS do dia; análise sujeita a desdobramentos.",
+          noticias
+        };
+      });
     }
 
-    menuBtn?.addEventListener("click", () => {
-      sidebar.classList.toggle("open");
-      backdrop.classList.toggle("open");
-    });
-    backdrop?.addEventListener("click", fecharMenu);
-
-    function extrairTemas(data) {
-      if (Array.isArray(data)) return data;
-      if (Array.isArray(data.temas)) return data.temas;
-      if (Array.isArray(data.categorias)) return data.categorias;
-      if (Array.isArray(data.cards)) return data.cards;
-      return Object.entries(data)
-        .filter(([_, v]) => v && typeof v === "object")
-        .map(([k, v]) => ({ id: k, nome: v.nome || v.titulo || k, ...v }));
+    function renderPalette() {
+      const row = document.getElementById("paletteRow");
+      PALETTE.forEach((hex) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch";
+        btn.style.background = hex;
+        btn.title = hex;
+        btn.addEventListener("click", () => applyBg(hex));
+        row.appendChild(btn);
+      });
     }
 
-    function renderizarSidebar() {
-      const nav = document.getElementById("navList");
-      const itens = [
-        { id: "todos", nome: "Todos os cartões", cor: "#7c5cff" },
-        ...todosTemas.map((t, idx) => {
-          const chave = (t.id || t.nome || `tema-${idx}`).toLowerCase();
-          return {
-            id: chave,
-            nome: t.nome || t.titulo || t.id || `Tema ${idx + 1}`,
-            cor: t.cor || CORES_TEMA[chave] || "#7c5cff"
-          };
-        })
-      ];
+    function applyBg(hex) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+      document.documentElement.style.setProperty("--bg", hex);
+      document.getElementById("hexInput").value = hex;
+      document.getElementById("colorPicker").value = hex;
+      localStorage.setItem(STORAGE_KEYS.bg, hex);
+    }
 
-      nav.innerHTML = itens.map(item => `
-        <button class="nav-item ${ativoId === item.id ? "active" : ""}" data-id="${item.id}" type="button">
-          <span class="dot" style="background:${item.cor}"></span>
-          <span>${item.nome}</span>
-        </button>
-      `).join("");
+    function applyTitle(title) {
+      if (!title) return;
+      document.getElementById("panelTitle").textContent = title;
+      document.getElementById("mobileTitle").textContent = title;
+      document.getElementById("renameInput").value = title;
+      document.title = title;
+      localStorage.setItem(STORAGE_KEYS.title, title);
+    }
 
-      nav.querySelectorAll(".nav-item").forEach(btn => {
+    function filteredTopics() {
+      return state.topics.filter((t) => {
+        const okGroup = state.group === "Todos" || t.grupo === state.group;
+        const blob = `${t.nome} ${t.grupo} ${t.subtitulo} ${t.resumo} ${JSON.stringify(t.noticias)}`.toLowerCase();
+        const okQuery = !state.query || blob.includes(state.query.toLowerCase());
+        return okGroup && okQuery;
+      });
+    }
+
+    function renderSidebar(list) {
+      const nav = document.getElementById("sidebarNav");
+      nav.innerHTML = list.map((t) => {
+        const hasNote = state.notes[t.id] ? " · nota" : "";
+        return `
+          <button class="nav-btn" data-jump="${t.id}" type="button">
+            <span class="dot" style="background:${t.cor}"></span>
+            <span>${t.nome}${hasNote}</span>
+          </button>
+        `;
+      }).join("");
+
+      nav.querySelectorAll("[data-jump]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const id = btn.dataset.id;
-          ativoId = id;
-          renderizarSidebar();
-          fecharMenu();
-
-          if (id === "todos") {
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          } else {
-            document.getElementById(`card-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
+          const el = document.getElementById(`card-${btn.dataset.jump}`);
+          el?.scrollIntoView({ behavior: "smooth", block: "center" });
+          document.getElementById("sidebar").classList.remove("open");
+          document.getElementById("backdrop").classList.remove("open");
         });
       });
     }
 
-    function renderizarCartoes() {
-      const grid = document.getElementById("grid");
-      if (!todosTemas.length) {
-        grid.innerHTML = `<div class="loading">Nenhum conteúdo para exibir.</div>`;
+    function renderCards() {
+      const list = filteredTopics();
+      renderSidebar(list);
+      const grid = document.getElementById("cardsGrid");
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel-box" style="grid-column:1/-1;">Nenhum tema encontrado com esse filtro.</div>`;
         return;
       }
 
-      grid.innerHTML = todosTemas.map((tema, idx) => {
-        const chave = (tema.id || tema.nome || `tema-${idx}`).toLowerCase();
-        const cor = tema.cor || CORES_TEMA[chave] || "#7c5cff";
-        const titulo = tema.nome || tema.titulo || tema.id || "Tema";
-        const resumo = tema.tldr || tema.resumo || tema.descricao || "";
-        const noticias = tema.noticias || tema.itens || tema.destaques || [];
-
-        const listaHtml = Array.isArray(noticias) && noticias.length
-          ? `<ul class="news-list">
-              ${noticias.map(n => {
-                if (typeof n === "string") return `<li>• ${n}</li>`;
-                const txt = n.titulo || n.texto || n.resumo || "";
-                const link = n.link || n.url || "";
-                const fonte = n.fonte ? ` <span style="color:#9aa4b2">(${n.fonte})</span>` : "";
-                return link
-                  ? `<li>• <a href="${link}" target="_blank" rel="noopener">${txt}</a>${fonte}</li>`
-                  : `<li>• ${txt}${fonte}</li>`;
-              }).join("")}
-            </ul>`
-          : "";
-
+      grid.innerHTML = list.map((t) => {
+        const noteCount = state.notes[t.id] ? 1 : 0;
         return `
-          <article class="card" id="card-${chave}" style="border-top: 3px solid ${cor};">
-            <div class="card-header">
-              <span class="badge" style="color:${cor}; background:${cor}22;">${titulo}</span>
+          <article class="card" id="card-${t.id}" style="border-top-color:${t.cor}">
+            <div class="card-top">
+              <span class="cat-badge" style="background:${t.cor}">${t.grupo}</span>
+              <button class="details-btn" data-open="${t.id}" type="button">Detalhes (${noteCount})</button>
             </div>
-            ${resumo ? `<p class="summary">${resumo}</p>` : ""}
-            ${listaHtml}
+            <h2>${t.nome}</h2>
+            <div class="card-sub">${t.subtitulo}</div>
+            <p class="card-desc">${t.resumo}</p>
           </article>
         `;
       }).join("");
+
+      grid.querySelectorAll("[data-open]").forEach((btn) => {
+        btn.addEventListener("click", () => openModal(btn.dataset.open));
+      });
     }
 
-    async function carregar() {
+    function openModal(id) {
+      const t = state.topics.find((x) => x.id === id);
+      if (!t) return;
+      state.activeTopicId = id;
+      document.getElementById("modalBadge").textContent = t.grupo;
+      document.getElementById("modalBadge").style.background = t.cor;
+      document.getElementById("modalTitle").textContent = t.nome;
+      document.getElementById("modalSub").textContent = t.subtitulo;
+      document.getElementById("modalTldr").textContent = t.tldr || "Sem resumo rápido.";
+      document.getElementById("modalAnalysis").textContent = t.analise;
+      document.getElementById("modalNote").value = state.notes[id] || "";
+
+      const newsEl = document.getElementById("modalNews");
+      newsEl.innerHTML = t.noticias.map((n) => {
+        if (typeof n === "string") return `<li>• ${n}</li>`;
+        const titulo = n.titulo || n.texto || "Notícia";
+        const fonte = n.fonte ? ` (${n.fonte})` : "";
+        return n.link
+          ? `<li>• <a href="${n.link}" target="_blank" rel="noopener">${titulo}</a>${fonte}</li>`
+          : `<li>• ${titulo}${fonte}</li>`;
+      }).join("");
+
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    async function loadData(sourceLabel = "dados.json") {
       try {
-        const res = await fetch(`./dados.json?t=${Date.now()}`);
+        const res = await fetch(`./dados.json?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
-        const textoData = data.data_atualizacao
-          ? `Atualizado em ${data.data_atualizacao}`
-          : "Briefing diário carregado";
-        document.getElementById("updatedAt").textContent = textoData;
-        document.getElementById("sidebarDate").textContent = textoData;
-        todosTemas = extrairTemas(data);
-        renderizarSidebar();
-        renderizarCartoes();
-      } catch (e) {
-        document.getElementById("grid").innerHTML =
-          `<div class="error">Não foi possível carregar o dados.json.</div>`;
+        state.raw = data;
+        state.topics = normalizeTopics(data);
+        const dateText = data.data_atualizacao || data.atualizado_em || "hoje · 08:00";
+        document.getElementById("briefingDate").textContent = `Briefing: ${dateText}`;
+        document.getElementById("sourcePill").textContent = `Fonte: ${sourceLabel}`;
+        renderCards();
+        toast("dados.json atualizado!");
+      } catch (err) {
+        document.getElementById("cardsGrid").innerHTML =
+          `<div class="panel-box" style="grid-column:1/-1;">Erro ao carregar ./dados.json. Verifique o arquivo no repositório.</div>`;
       }
     }
 
-    carregar();
+    // Eventos
+    document.getElementById("reloadBtn").addEventListener("click", () => loadData("dados.json"));
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      await navigator.clipboard?.writeText(location.href);
+      toast("Link copiado!");
+    });
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.raw, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dados.json";
+      a.click();
+    });
+    document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importFileInput").click());
+    document.getElementById("importFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const parsed = JSON.parse(await file.text());
+      state.raw = parsed;
+      state.topics = normalizeTopics(parsed);
+      document.getElementById("sourcePill").textContent = `Fonte: ${file.name}`;
+      renderCards();
+      toast("JSON importado!");
+    });
+    document.getElementById("clearNotesBtn").addEventListener("click", () => {
+      state.notes = {};
+      localStorage.removeItem(STORAGE_KEYS.notes);
+      renderCards();
+      toast("Rascunhos limpos.");
+    });
+    document.getElementById("saveTitleBtn").addEventListener("click", () => {
+      applyTitle(document.getElementById("renameInput").value.trim());
+      toast("Título salvo!");
+    });
+    document.getElementById("applyHexBtn").addEventListener("click", () => {
+      applyBg(document.getElementById("hexInput").value.trim());
+      toast("Fundo atualizado!");
+    });
+    document.getElementById("colorPicker").addEventListener("input", (e) => applyBg(e.target.value));
+    document.getElementById("resetHexBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.bg);
+      applyBg("#141216");
+    });
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.group = chip.dataset.group;
+        renderCards();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderCards();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("modalBackdrop").classList.remove("open"));
+    document.getElementById("saveNoteBtn").addEventListener("click", () => {
+      const id = state.activeTopicId;
+      if (!id) return;
+      state.notes[id] = document.getElementById("modalNote").value;
+      localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(state.notes));
+      renderCards();
+      toast("Nota salva!");
+    });
+    document.getElementById("copyNotionBtn").addEventListener("click", async () => {
+      const t = state.topics.find((x) => x.id === state.activeTopicId);
+      if (!t) return;
+      const texto = `### ${t.nome} (${t.grupo})\n**TL;DR:** ${t.tldr}\n**Análise:** ${t.analise}\n**Nota:** ${document.getElementById("modalNote").value || "-"}`;
+      await navigator.clipboard?.writeText(texto);
+      toast("Resumo copiado para o Notion!");
+    });
+
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("backdrop").classList.toggle("open");
+    });
+    document.getElementById("backdrop").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("backdrop").classList.remove("open");
+    });
+    document.getElementById("topBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    renderPalette();
+    const savedTitle = localStorage.getItem(STORAGE_KEYS.title);
+    if (savedTitle) applyTitle(savedTitle);
+    const savedBg = localStorage.getItem(STORAGE_KEYS.bg);
+    if (savedBg) applyBg(savedBg);
+    loadData("padrão");
   </script>
 </body>
 </html>
