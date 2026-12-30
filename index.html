@@ -725,38 +725,35 @@
       document.getElementById("modalNote").value = state.notes[id] || "";
 
       const newsEl = document.getElementById("modalNews");
-      const BLOCKED_HOSTS = ["kineticharbor.com", "exemplo.com", "example.com"];
+ const exigirOficialNoTema = t.id === "educacao" || Boolean(t.apenasOficiais);
 
-newsEl.innerHTML = t.noticias.map((n) => {
+newsEl.innerHTML = (t.noticias || []).map((n) => {
   if (typeof n === "string") {
     return `<li class="news-item"><span>${n}</span></li>`;
   }
+
   const titulo = n.titulo || n.texto || "Notícia";
-  let host = n.fonte || "";
-  let safeUrl = "";
+  const miniTexto = n.resumo || n.descricao || "";
+  const fonteFallback = (n.fonte || "").trim();
+  const check = avaliarLinkNoticia(n.link, { exigirOficial: exigirOficialNoTema });
 
-  try {
-    const parsed = new URL(n.link);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      safeUrl = parsed.toString();
-      host = host || parsed.hostname.replace(/^www\./, "");
-    }
-  } catch (_) {}
-
-  const isBlocked = safeUrl && BLOCKED_HOSTS.some((d) => safeUrl.includes(d));
-  if (!safeUrl || isBlocked) {
+  if (!check.valido) {
     return `
       <li class="news-item">
         <span>${titulo}</span>
-        <span class="news-meta">${host || "Fonte"} · ligação indisponível ou bloqueada</span>
+        ${miniTexto ? `<span class="news-meta">${miniTexto}</span>` : ""}
+        <span class="news-meta">${check.hostname || fonteFallback || "Fonte"} · bloqueado (${check.motivo})</span>
       </li>
     `;
   }
 
+  const selo = check.oficial ? `Oficial · ${check.hostname}` : (fonteFallback || check.hostname);
+
   return `
     <li class="news-item">
-      <a class="news-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${titulo} ↗</a>
-      <span class="news-meta">${host}</span>
+      <a class="news-link" href="${check.url}" target="_blank" rel="noopener noreferrer">${titulo} ↗</a>
+      ${miniTexto ? `<span class="news-meta">${miniTexto}</span>` : ""}
+      <span class="news-meta">${selo}</span>
     </li>
   `;
 }).join("");
