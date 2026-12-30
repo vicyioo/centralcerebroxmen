@@ -9,7 +9,7 @@
       --bg: #0b0d12;
       --surface: #131722;
       --surface-hover: #1a2030;
-      --sidebar-bg: rgba(15, 19, 29, 0.92);
+      --sidebar-bg: rgba(15, 19, 29, 0.94);
       --border: rgba(255, 255, 255, 0.08);
       --text: #f3f5f8;
       --muted: #9aa4b2;
@@ -18,12 +18,11 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
 
     body {
       background: radial-gradient(circle at top right, rgba(124, 92, 255, 0.16), transparent 42%),
-                  radial-gradient(circle at bottom left, rgba(0, 212, 255, 0.11), transparent 42%),
+                  radial-gradient(circle at bottom left, rgba(0, 212, 255, 0.10), transparent 42%),
                   var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -32,11 +31,11 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
+      grid-template-columns: 235px minmax(0, 1fr);
       min-height: 100vh;
     }
 
-    /* Barra lateral (menu deslizante) */
+    /* Barra lateral fixa / deslizante */
     .sidebar {
       position: sticky;
       top: 0;
@@ -109,7 +108,7 @@
 
     .nav-item.active {
       color: #fff;
-      background: rgba(124, 92, 255, 0.18);
+      background: rgba(124, 92, 255, 0.20);
       border-color: rgba(124, 92, 255, 0.45);
     }
 
@@ -121,19 +120,18 @@
       background: var(--accent);
     }
 
-    /* Botão mobile / embed estreito */
+    /* Barra mobile / embed estreito */
     .mobile-bar {
       display: none;
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(11, 13, 18, 0.92);
+      background: rgba(11, 13, 18, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
     }
 
     .menu-btn {
@@ -154,20 +152,14 @@
       z-index: 25;
     }
 
-    /* Área principal */
+    /* Área principal em grade de cartões */
     .main {
       padding: 24px 26px 40px;
-      max-width: 1120px;
       width: 100%;
     }
 
     header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
@@ -184,65 +176,67 @@
       margin-top: 4px;
     }
 
-    .sections {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      align-items: stretch;
     }
 
-    .section-card {
+    .card {
       scroll-margin-top: 20px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
-    .section-card:hover {
+    .card:hover {
+      transform: translateY(-2px);
       background: var(--surface-hover);
-      border-color: rgba(124, 92, 255, 0.35);
+      border-color: rgba(124, 92, 255, 0.45);
     }
 
-    .section-top {
+    .card-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .badge {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
     }
 
     .summary {
-      color: #d6deeb;
-      font-size: 0.94rem;
-      line-height: 1.55;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.5;
     }
 
     .news-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      padding-top: 12px;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
     .news-list li {
-      font-size: 0.88rem;
-      line-height: 1.45;
-      color: #e2e8f0;
+      font-size: 0.84rem;
+      line-height: 1.42;
+      color: #d6deeb;
     }
 
     .news-list a {
@@ -256,6 +250,7 @@
       text-align: center;
       color: var(--muted);
       padding: 40px;
+      grid-column: 1 / -1;
     }
 
     @media (max-width: 820px) {
@@ -266,13 +261,13 @@
         position: fixed;
         left: -260px;
         top: 0;
-        width: 250px;
+        width: 245px;
         transition: left 0.22s ease;
       }
 
       .sidebar.open { left: 0; }
       .backdrop.open { display: block; }
-      .section-card { scroll-margin-top: 72px; }
+      .card { scroll-margin-top: 72px; }
       .main { padding: 18px 16px 32px; }
     }
   </style>
@@ -290,19 +285,17 @@
         <div class="brand-title">Cérebro X-Men</div>
         <div class="brand-sub" id="sidebarDate">Briefing diário</div>
       </div>
-      <div class="nav-label">Navegação</div>
+      <div class="nav-label">Temas</div>
       <nav class="nav-list" id="navList"></nav>
     </aside>
 
     <main class="main">
       <header>
-        <div>
-          <h1>Painel de Notícias</h1>
-          <div class="subtitle" id="updatedAt">Carregando briefing diário...</div>
-        </div>
+        <h1>Painel de Notícias</h1>
+        <div class="subtitle" id="updatedAt">Carregando briefing diário...</div>
       </header>
 
-      <div class="sections" id="sections">
+      <div class="grid" id="grid">
         <div class="loading">Carregando notícias...</div>
       </div>
     </main>
@@ -351,7 +344,7 @@
     function renderizarSidebar() {
       const nav = document.getElementById("navList");
       const itens = [
-        { id: "todos", nome: "Todos os temas", cor: "#7c5cff" },
+        { id: "todos", nome: "Todos os cartões", cor: "#7c5cff" },
         ...todosTemas.map((t, idx) => {
           const chave = (t.id || t.nome || `tema-${idx}`).toLowerCase();
           return {
@@ -371,26 +364,28 @@
 
       nav.querySelectorAll(".nav-item").forEach(btn => {
         btn.addEventListener("click", () => {
-          ativoId = btn.dataset.id;
+          const id = btn.dataset.id;
+          ativoId = id;
           renderizarSidebar();
-          renderizarSecoes(true);
           fecharMenu();
+
+          if (id === "todos") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            document.getElementById(`card-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
         });
       });
     }
 
-    function renderizarSecoes(rolarParaTopo = false) {
-      const container = document.getElementById("sections");
-      const lista = ativoId === "todos"
-        ? todosTemas
-        : todosTemas.filter((t, idx) => ((t.id || t.nome || `tema-${idx}`).toLowerCase()) === ativoId);
-
-      if (!lista.length) {
-        container.innerHTML = `<div class="loading">Nenhum conteúdo para exibir.</div>`;
+    function renderizarCartoes() {
+      const grid = document.getElementById("grid");
+      if (!todosTemas.length) {
+        grid.innerHTML = `<div class="loading">Nenhum conteúdo para exibir.</div>`;
         return;
       }
 
-      container.innerHTML = lista.map((tema, idx) => {
+      grid.innerHTML = todosTemas.map((tema, idx) => {
         const chave = (tema.id || tema.nome || `tema-${idx}`).toLowerCase();
         const cor = tema.cor || CORES_TEMA[chave] || "#7c5cff";
         const titulo = tema.nome || tema.titulo || tema.id || "Tema";
@@ -412,19 +407,15 @@
           : "";
 
         return `
-          <section class="section-card" id="sec-${chave}" style="border-left: 4px solid ${cor};">
-            <div class="section-top">
+          <article class="card" id="card-${chave}" style="border-top: 3px solid ${cor};">
+            <div class="card-header">
               <span class="badge" style="color:${cor}; background:${cor}22;">${titulo}</span>
             </div>
             ${resumo ? `<p class="summary">${resumo}</p>` : ""}
             ${listaHtml}
-          </section>
+          </article>
         `;
       }).join("");
-
-      if (rolarParaTopo) {
-        document.querySelector(".main")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
     }
 
     async function carregar() {
@@ -438,9 +429,9 @@
         document.getElementById("sidebarDate").textContent = textoData;
         todosTemas = extrairTemas(data);
         renderizarSidebar();
-        renderizarSecoes(false);
+        renderizarCartoes();
       } catch (e) {
-        document.getElementById("sections").innerHTML =
+        document.getElementById("grid").innerHTML =
           `<div class="error">Não foi possível carregar o dados.json.</div>`;
       }
     }
