@@ -505,16 +505,14 @@
 
   <script>
     const PALETTE = ["#f3c6e8","#bfe3e8","#f8d6a7","#ef6b9b","#f4724f","#f6ebb6","#d9f2b4","#f59e0b","#4a3519","#0d9488","#5eead4","#f5b7c2"];
-    const GROUP_BY_ID = {
-      politica: "Radar do Mundo",
-      negocios: "Radar do Mundo",
-      tecnologia: "Radar do Mundo",
-      entretenimento: "Cultura & Repertório",
-      musica: "Cultura & Repertório",
-      livros: "Cultura & Repertório",
-      filosofia: "Pessoal & Estudo",
-      faculdade: "Pessoal & Estudo"
-    };
+    const ORDEM_TEMAS = [
+  "entretenimento",
+  "cultura",
+  "ciencia",
+  "radar-geral",
+  "politica",
+  "economia"
+];
 
     const STORAGE_KEYS = {
       notes: "radar_vic_notes_v1",
@@ -648,7 +646,11 @@
               <button class="details-btn" data-open="${t.id}" type="button">Detalhes (${noteCount})</button>
             </div>
             <h2>${t.nome}</h2>
-            <div class="card-sub">${t.subtitulo}</div>
+            <div class="card-sub" style="color:#fde68a;">${
+                (getMergedNews(t)[0] && typeof getMergedNews(t)[0] === "object"
+                  ? getMergedNews(t)[0].titulo
+                  : t.subtitulo)
+}</div>
             <p class="card-desc">${t.resumo}</p>
           </article>
         `;
