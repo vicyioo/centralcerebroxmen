@@ -698,9 +698,10 @@
         renderCards();
         toast("dados.json atualizado!");
       } catch (err) {
-        document.getElementById("cardsGrid").innerHTML =
-          `<div class="panel-box" style="grid-column:1/-1;">Erro ao carregar ./dados.json. Verifique o arquivo no repositório.</div>`;
-      }
+  console.error("Erro no loadData:", err);
+  document.getElementById("cardsGrid").innerHTML =
+    `<div class="panel-box" style="grid-column:1/-1;">Erro ao carregar ./dados.json: ${err.message}</div>`;
+}
     }
 
     // Eventos
