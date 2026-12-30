@@ -506,13 +506,25 @@
   <script>
     const PALETTE = ["#f3c6e8","#bfe3e8","#f8d6a7","#ef6b9b","#f4724f","#f6ebb6","#d9f2b4","#f59e0b","#4a3519","#0d9488","#5eead4","#f5b7c2"];
     const ORDEM_TEMAS = [
-  "entretenimento",
-  "cultura",
-  "ciencia",
-  "radar-geral",
-  "politica",
-  "economia"
-];
+      "entretenimento",
+      "cultura",
+      "ciencia",
+      "radar-geral",
+      "politica",
+      "economia"
+    ];
+
+    const GROUP_BY_ID = {
+      "ia": "Radar do Mundo",
+      "produto": "Radar do Mundo",
+      "radar-geral": "Radar do Mundo",
+      "radar_geral": "Radar do Mundo",
+      "politica": "Radar do Mundo",
+      "economia": "Radar do Mundo",
+      "ciencia": "Pessoal & Estudo",
+      "cultura": "Cultura & Repertório",
+      "entretenimento": "Cultura & Repertório"
+    };
 
     const STORAGE_KEYS = {
       notes: "radar_vic_notes_v1",
@@ -537,16 +549,20 @@
       toast._t = setTimeout(() => el.classList.remove("show"), 2400);
     };
 
+    function getMergedNews(topic) {
+      return Array.isArray(topic?.noticias) ? topic.noticias : [];
+    }
+
     function normalizeTopics(data) {
       const source = Array.isArray(data)
         ? data
-        : Array.isArray(data.temas) ? data.temas
-        : Array.isArray(data.topics) ? data.topics
+        : Array.isArray(data?.temas) ? data.temas
+        : Array.isArray(data?.topics) ? data.topics
         : Object.entries(data || {})
-            .filter(([k, v]) => v && typeof v === "object" && !Array.isArray(v))
+            .filter(([, v]) => v && typeof v === "object" && !Array.isArray(v))
             .map(([k, v]) => ({ id: k, ...v }));
 
-      return source.map((item, idx) => {
+      const normalized = source.map((item, idx) => {
         const id = (item.id || item.slug || item.nome || `tema-${idx}`).toString().toLowerCase();
         const nome = item.nome || item.titulo || item.title || id;
         const grupo = item.grupo || item.categoria || GROUP_BY_ID[id] || "Radar do Mundo";
@@ -563,6 +579,15 @@
           analise: item.fato_vs_analise || item.analise || "Fato baseado nos feeds RSS do dia; análise sujeita a desdobramentos.",
           noticias
         };
+      });
+
+      return normalized.sort((a, b) => {
+        const ia = ORDEM_TEMAS.indexOf(a.id);
+        const ib = ORDEM_TEMAS.indexOf(b.id);
+        if (ia === -1 && ib === -1) return 0;
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
       });
     }
 
@@ -639,6 +664,11 @@
 
       grid.innerHTML = list.map((t) => {
         const noteCount = state.notes[t.id] ? 1 : 0;
+        const news = getMergedNews(t);
+        const subText = news[0] && typeof news[0] === "object"
+          ? (news[0].titulo || t.subtitulo)
+          : t.subtitulo;
+
         return `
           <article class="card" id="card-${t.id}" style="border-top-color:${t.cor}">
             <div class="card-top">
@@ -646,11 +676,7 @@
               <button class="details-btn" data-open="${t.id}" type="button">Detalhes (${noteCount})</button>
             </div>
             <h2>${t.nome}</h2>
-            <div class="card-sub" style="color:#fde68a;">${
-                (getMergedNews(t)[0] && typeof getMergedNews(t)[0] === "object"
-                  ? getMergedNews(t)[0].titulo
-                  : t.subtitulo)
-}</div>
+            <div class="card-sub" style="color:#fde68a;">${subText}</div>
             <p class="card-desc">${t.resumo}</p>
           </article>
         `;
@@ -689,6 +715,7 @@
     async function loadData(sourceLabel = "dados.json") {
       try {
         const res = await fetch(`./dados.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         state.raw = data;
         state.topics = normalizeTopics(data);
@@ -698,10 +725,10 @@
         renderCards();
         toast("dados.json atualizado!");
       } catch (err) {
-  console.error("Erro no loadData:", err);
-  document.getElementById("cardsGrid").innerHTML =
-    `<div class="panel-box" style="grid-column:1/-1;">Erro ao carregar ./dados.json: ${err.message}</div>`;
-}
+        console.error("Erro no loadData:", err);
+        document.getElementById("cardsGrid").innerHTML =
+          `<div class="panel-box" style="grid-column:1/-1;">Erro ao carregar ./dados.json: ${err.message}</div>`;
+      }
     }
 
     // Eventos
@@ -725,12 +752,17 @@
     document.getElementById("importFileInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const parsed = JSON.parse(await file.text());
-      state.raw = parsed;
-      state.topics = normalizeTopics(parsed);
-      document.getElementById("sourcePill").textContent = `Fonte: ${file.name}`;
-      renderCards();
-      toast("JSON importado!");
+      try {
+        const parsed = JSON.parse(await file.text());
+        state.raw = parsed;
+        state.topics = normalizeTopics(parsed);
+        document.getElementById("sourcePill").textContent = `Fonte: ${file.name}`;
+        renderCards();
+        toast("JSON importado!");
+      } catch (err) {
+        console.error("Erro ao importar JSON:", err);
+        toast("JSON inválido!");
+      }
     });
     document.getElementById("clearNotesBtn").addEventListener("click", () => {
       state.notes = {};
