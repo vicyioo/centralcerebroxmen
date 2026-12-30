@@ -22,6 +22,8 @@ Sua tarefa:
 1. Atualize os conteúdos (títulos, resumos, KPIs, TL;DR, fato vs análise e lista de notícias) com informações atuais e relevantes para hoje ({hoje}) em cada um dos temas existentes.
 2. MANTENHA exatamente as mesmas chaves/estrutura JSON, os mesmos IDs de tema, nomes e cores.
 3. Devolva APENAS um JSON válido, sem texto antes, sem texto depois e sem blocos de markdown (```json).
+4. Para a primeira notícia de cada tema, escreva um título curto e chamativo (estilo newsletter moderna, despertando curiosidade sem ser sensacionalista ou enganoso).
+5. Use linguagem simples, direta e sem jargão técnico, mantendo os links e fontes originais.
 
 JSON atual para usar de base:
 {json.dumps(dados_atuais, ensure_ascii=False)}
