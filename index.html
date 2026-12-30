@@ -3,915 +3,449 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar da Vic — Dashboard Pessoal de Conhecimento</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    /* Configura tokens exatos da paleta HEX enviada pela usuária no Tailwind */
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            cream: '#FAF6F0',
-            choco: '#422F0E',
-            lavender: '#F9D4F8',
-            twilight: '#AECFD0',
-            umbrella: '#FFD094',
-            shower: '#EA5E86',
-            tomato: '#EF6545',
-            corn: '#F7E9B2',
-            mint: '#DDF2B8',
-            tang: '#F49625',
-            bali: '#037F71',
-            bahamas: '#57B1A8',
-            shortcake: '#FCC4C0'
-          }
-        }
-      }
-    };
-  </script>
+  <title>Cérebro X-Men — Briefing Diário</title>
   <style>
-    /* Estilos complementares para scroll suave, foco acessível e micro-interações */
     :root {
-      --bg-cream: #EFE7D8;
-      --surface-soft: #FAF5EC;
-      --ink-choco: #422F0E;
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-hover: #1a2030;
+      --sidebar-bg: rgba(15, 19, 29, 0.92);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f5f8;
+      --muted: #9aa4b2;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
     body {
-      background-color: var(--bg-cream);
-      color: var(--ink-choco);
-      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, rgba(124, 92, 255, 0.16), transparent 42%),
+                  radial-gradient(circle at bottom left, rgba(0, 212, 255, 0.11), transparent 42%),
+                  var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
     }
-    .card-surface {
-      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      min-height: 100vh;
     }
-    .card-surface:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 28px rgba(66, 47, 14, 0.12);
+
+    /* Barra lateral (menu deslizante) */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 30;
     }
-    .pill-btn {
-      transition: background-color 160ms ease, transform 140ms ease;
+
+    .brand {
+      padding: 4px 8px 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .pill-btn:active {
-      transform: scale(0.98);
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff, #b8aaff, #6ce6ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    /* Evita que o modal/gaveta vaze em telas pequenas */
-    .modal-backdrop {
-      background-color: rgba(66, 47, 14, 0.45);
-      backdrop-filter: blur(4px);
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .nav-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 8px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-item:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .nav-item.active {
+      color: #fff;
+      background: rgba(124, 92, 255, 0.18);
+      border-color: rgba(124, 92, 255, 0.45);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: var(--accent);
+    }
+
+    /* Botão mobile / embed estreito */
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .menu-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 25;
+    }
+
+    /* Área principal */
+    .main {
+      padding: 24px 26px 40px;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 4px;
+    }
+
+    .sections {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-card {
+      scroll-margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .section-card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(124, 92, 255, 0.35);
+    }
+
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .summary {
+      color: #d6deeb;
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .news-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .news-list li {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .news-list a {
+      color: var(--accent-2);
+      text-decoration: none;
+    }
+
+    .news-list a:hover { text-decoration: underline; }
+
+    .loading, .error {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px;
+    }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .mobile-bar { display: flex; }
+
+      .sidebar {
+        position: fixed;
+        left: -260px;
+        top: 0;
+        width: 250px;
+        transition: left 0.22s ease;
+      }
+
+      .sidebar.open { left: 0; }
+      .backdrop.open { display: block; }
+      .section-card { scroll-margin-top: 72px; }
+      .main { padding: 18px 16px 32px; }
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-[#FFD094] selection:text-[#422F0E]">
-  <!-- Faixa de aviso / feedback discreto (substitui alert/confirm) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl border-2 border-[#422F0E] bg-[#F7E9B2] px-4 py-3 text-sm font-semibold text-[#422F0E] shadow-lg" role="status" aria-live="polite"></div>
+<body>
+  <div class="mobile-bar">
+    <button class="menu-btn" id="menuBtn" type="button">☰ Temas</button>
+    <span style="font-size:0.88rem;font-weight:600;">Cérebro X-Men</span>
+  </div>
+  <div class="backdrop" id="backdrop"></div>
 
-  <!-- Container principal fluido -->
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <!-- 1) CABEÇALHO & BRIEFING DIÁRIO (08:00) -->
-    <header class="rounded-3xl border-2 border-[#422F0E] bg-[#FAF5EC] p-5 shadow-sm sm:p-7">
-      <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div class="space-y-2.5 max-w-3xl">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#422F0E] bg-[#DDF2B8] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#422F0E]">
-              Briefing Diário · 08:00
-            </span>
-            <span id="meta-data" class="inline-flex items-center rounded-full border border-[#422F0E]/30 bg-[#F7E9B2] px-3 py-1 text-xs font-medium text-[#422F0E]">
-              Atualizado em 28/12/2026
-            </span>
-          </div>
-          <h1 id="dashboard-title" class="text-2xl font-extrabold tracking-tight text-[#422F0E] sm:text-3xl">
-            Radar da Vic — Central de Conhecimento
-          </h1>
-          <p class="text-sm leading-relaxed text-[#422F0E]/90 sm:text-base">
-            Painel visual para bater o olho nos 9 eixos, abrir fontes confiáveis e conectar ideias antes de promover o que vale guardar no seu arquivo permanente.
-          </p>
-        </div>
-
-        <!-- Ações rápidas: Exportar / Importar JSON, Tela cheia e Link -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button id="btn-open-fullscreen" type="button" class="pill-btn rounded-2xl border-2 border-[#422F0E] bg-[#DDF2B8] px-4 py-2.5 text-xs font-bold text-[#422F0E] hover:bg-[#57B1A8] hover:text-white">
-            Abrir em tela cheia
-          </button>
-          <button id="btn-copy-page-url" type="button" class="pill-btn rounded-2xl border-2 border-[#422F0E] bg-[#F7E9B2] px-4 py-2.5 text-xs font-bold text-[#422F0E] hover:bg-[#FFD094]">
-            Copiar link da página
-          </button>
-          <button id="btn-export-json" type="button" class="pill-btn rounded-2xl border-2 border-[#422F0E] bg-[#AECFD0] px-4 py-2.5 text-xs font-bold text-[#422F0E] hover:bg-[#57B1A8] hover:text-white">
-            Exportar JSON
-          </button>
-          <label for="input-import-json" class="pill-btn cursor-pointer rounded-2xl border-2 border-[#422F0E] bg-[#FFD094] px-4 py-2.5 text-xs font-bold text-[#422F0E] hover:bg-[#F49625]">
-            Importar JSON
-          </label>
-          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
-          <button id="btn-reset-notes" type="button" class="pill-btn rounded-2xl border-2 border-[#422F0E] bg-[#FCC4C0] px-4 py-2.5 text-xs font-bold text-[#422F0E] hover:bg-[#EA5E86] hover:text-white">
-            Limpar rascunhos
-          </button>
-        </div>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-title">Cérebro X-Men</div>
+        <div class="brand-sub" id="sidebarDate">Briefing diário</div>
       </div>
+      <div class="nav-label">Navegação</div>
+      <nav class="nav-list" id="navList"></nav>
+    </aside>
 
-      <!-- Barra de personalização ao vivo: Renomear painel & Trocar HEX de fundo -->
-      <div class="mt-5 grid gap-3 rounded-2xl border border-[#422F0E]/25 bg-[#F7E9B2]/65 p-4 lg:grid-cols-12">
-        <div class="lg:col-span-5">
-          <label for="input-rename-title" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#422F0E]/80">
-            Renomear painel ao vivo
-          </label>
-          <div class="mt-1.5 flex gap-2">
-            <input id="input-rename-title" type="text" placeholder="Ex.: Meu Radar Matinal"
-                   class="w-full rounded-xl border-2 border-[#422F0E] bg-[#FAF5EC] px-3 py-1.5 text-xs font-semibold text-[#422F0E] focus:outline-none focus:ring-2 focus:ring-[#037F71]" />
-            <button id="btn-save-title" type="button" class="pill-btn shrink-0 rounded-xl border-2 border-[#422F0E] bg-[#422F0E] px-3.5 py-1.5 text-xs font-bold text-[#FAF5EC] hover:bg-[#037F71]">
-              Salvar
-            </button>
-          </div>
+    <main class="main">
+      <header>
+        <div>
+          <h1>Painel de Notícias</h1>
+          <div class="subtitle" id="updatedAt">Carregando briefing diário...</div>
         </div>
+      </header>
 
-        <div class="lg:col-span-7">
-          <label for="input-bg-hex" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#422F0E]/80">
-            HEX de fundo suave (padrão #EFE7D8)
-          </label>
-          <div class="mt-1.5 flex flex-wrap items-center gap-2">
-            <input id="input-bg-picker" type="color" value="#EFE7D8" aria-label="Seletor de cor de fundo"
-                   class="h-9 w-12 cursor-pointer rounded-xl border-2 border-[#422F0E] bg-[#FAF5EC] p-0.5" />
-            <input id="input-bg-hex" type="text" value="#EFE7D8" maxlength="7" placeholder="#EFE7D8"
-                   class="w-28 rounded-xl border-2 border-[#422F0E] bg-[#FAF5EC] px-3 py-1.5 text-xs font-bold uppercase text-[#422F0E] focus:outline-none focus:ring-2 focus:ring-[#037F71]" />
-            <button id="btn-apply-bg" type="button" class="pill-btn rounded-xl border-2 border-[#422F0E] bg-[#AECFD0] px-3.5 py-1.5 text-xs font-bold text-[#422F0E] hover:bg-[#57B1A8] hover:text-white">
-              Aplicar HEX
-            </button>
-            <button id="btn-reset-bg" type="button" class="pill-btn rounded-xl border-2 border-[#422F0E] bg-[#FAF5EC] px-3.5 py-1.5 text-xs font-bold text-[#422F0E] hover:bg-[#FFD094]">
-              Resetar
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Aviso explícito sobre localStorage vs. Notion -->
-      <div class="mt-4 grid gap-3 rounded-2xl border border-[#422F0E]/25 bg-[#EFE7D8]/70 p-4 sm:grid-cols-2">
-        <div class="flex items-start gap-3">
-          <span class="mt-0.5 h-3.5 w-3.5 shrink-0 rounded-full border border-[#422F0E] bg-[#F49625]"></span>
-          <p class="text-xs leading-relaxed text-[#422F0E] sm:text-sm">
-            <strong>Notas locais (localStorage):</strong> tudo que você digitar nos cards fica salvo apenas neste navegador/dispositivo. Ao importar um JSON atualizado, suas notas locais são preservadas.
-          </p>
-        </div>
-        <div class="flex items-start gap-3">
-          <span class="mt-0.5 h-3.5 w-3.5 shrink-0 rounded-full border border-[#422F0E] bg-[#037F71]"></span>
-          <p class="text-xs leading-relaxed text-[#422F0E] sm:text-sm">
-            <strong>Link da página inteira:</strong> para abrir fora do editor, use <em>Abrir em tela cheia</em> ou publique o <code class="font-bold">index.html</code> no GitHub Pages, Netlify ou Vercel e cole a URL gerada no seu Notion.
-          </p>
-        </div>
-      </div>
-
-      <!-- Barra de swatches da paleta HEX exata -->
-      <div class="mt-4 flex flex-wrap items-center gap-1.5" aria-label="Paleta HEX utilizada">
-        <span class="mr-1 text-[11px] font-bold uppercase tracking-wider text-[#422F0E]/75">Paleta:</span>
-        <span title="Baby Lavender #F9D4F8" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#F9D4F8]"></span>
-        <span title="Dip at Twilight #AECFD0" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#AECFD0]"></span>
-        <span title="Beach Umbrella #FFD094" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#FFD094]"></span>
-        <span title="Baby Shower #EA5E86" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#EA5E86]"></span>
-        <span title="Canned Tomato #EF6545" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#EF6545]"></span>
-        <span title="Buttered Corn #F7E9B2" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#F7E9B2]"></span>
-        <span title="Mint No Chip #DDF2B8" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#DDF2B8]"></span>
-        <span title="Iced Tang #F49625" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#F49625]"></span>
-        <span title="Valentine Chocolate #422F0E" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#422F0E]"></span>
-        <span title="Bali Pool #037F71" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#037F71]"></span>
-        <span title="Bahamas Beach #57B1A8" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#57B1A8]"></span>
-        <span title="Shortcake #FCC4C0" class="h-5 w-5 rounded-md border border-[#422F0E]/40 bg-[#FCC4C0]"></span>
-      </div>
-    </header>
-
-    <!-- 2) FILTROS POR CLUSTER & BUSCA RÁPIDA -->
-    <section class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" aria-label="Filtros de clusters">
-      <div id="cluster-filters" class="flex flex-wrap gap-2">
-        <!-- Botões renderizados via JS -->
-      </div>
-      <div class="w-full sm:w-72">
-        <label for="search-input" class="sr-only">Buscar tema ou palavra-chave</label>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Filtrar por tema, órgão, link..."
-          class="w-full rounded-2xl border-2 border-[#422F0E] bg-[#FAF5EC] px-4 py-2 text-sm text-[#422F0E] placeholder:text-[#422F0E]/55 focus:outline-none focus:ring-2 focus:ring-[#037F71]"
-        />
-      </div>
-    </section>
-
-    <!-- 3) GRADE DOS 9 CARDS TEMÁTICOS -->
-    <main class="mt-6">
-      <div id="cards-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        <!-- Cards renderizados via JS -->
+      <div class="sections" id="sections">
+        <div class="loading">Carregando notícias...</div>
       </div>
     </main>
   </div>
 
-  <!-- 4) MODAL / PAINEL DE DETALHES DO TEMA -->
-  <div id="detail-modal" class="modal-backdrop fixed inset-0 z-40 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-[#422F0E] bg-[#FAF5EC] p-6 shadow-2xl">
-      <div class="flex items-start justify-between gap-4 border-b border-[#422F0E]/20 pb-4">
-        <div>
-          <span id="modal-cluster" class="inline-block rounded-full border border-[#422F0E] px-3 py-0.5 text-xs font-bold text-[#422F0E]"></span>
-          <h2 id="modal-title" class="mt-2 text-2xl font-extrabold text-[#422F0E]"></h2>
-          <p id="modal-kpi" class="mt-1 text-sm font-semibold text-[#037F71]"></p>
-        </div>
-        <button id="btn-close-modal" type="button" class="rounded-xl border-2 border-[#422F0E] bg-[#F7E9B2] px-3 py-1.5 text-sm font-bold text-[#422F0E] hover:bg-[#FCC4C0]" aria-label="Fechar detalhes">
-          Fechar
-        </button>
-      </div>
-
-      <div class="mt-4 space-y-5 text-sm text-[#422F0E]">
-        <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#422F0E]/70">Resumo do briefing</h3>
-          <p id="modal-summary" class="mt-1.5 leading-relaxed"></p>
-        </div>
-
-        <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#422F0E]/70">Fontes e links de referência</h3>
-          <ul id="modal-links" class="mt-2 space-y-2"></ul>
-        </div>
-
-        <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#422F0E]/70">Conexões entre temas</h3>
-          <div id="modal-connections" class="mt-2 flex flex-wrap gap-2"></div>
-        </div>
-
-        <div>
-          <label for="modal-note-textarea" class="block text-xs font-extrabold uppercase tracking-wider text-[#422F0E]/70">
-            Nota local (salva automaticamente no localStorage)
-          </label>
-          <textarea id="modal-note-textarea" rows="4" class="mt-2 w-full rounded-2xl border-2 border-[#422F0E] bg-[#EFE7D8]/55 p-3 text-sm text-[#422F0E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#037F71]" placeholder="Escreva sua leitura, gancho ou tarefa pendente..."></textarea>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <button id="btn-copy-notion" type="button" class="pill-btn rounded-2xl border-2 border-[#422F0E] bg-[#037F71] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#422F0E]">
-            Copiar bloco para o Notion
-          </button>
-          <span id="modal-save-status" class="text-xs font-semibold text-[#422F0E]/75">Salvo localmente</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    /* =========================================================================
-       DADOS INICIAIS (9 CARDS TEMÁTICOS + CORES EXATAS DA PALETA)
-       ========================================================================= */
-    const CLUSTERS = [
-      'Todos',
-      'Radar do Mundo',
-      'Cultura & Repertório',
-      'Pessoal & Estudo'
-    ];
-
-    const STORAGE_KEY_NOTES = 'vic_dashboard_notes_v1';
-    const STORAGE_KEY_DATA = 'vic_dashboard_data_v1';
-    const STORAGE_KEY_TITLE = 'vic_dashboard_title_v1';
-    const STORAGE_KEY_BG = 'vic_dashboard_bg_hex_v1';
-    const DEFAULT_BG_HEX = '#EFE7D8';
-    const DEFAULT_TITLE = 'Radar da Vic — Central de Conhecimento';
-
-    const DEFAULT_DASHBOARD_DATA = {
-      updatedAt: '28/12/2026 · 08:00',
-      cards: [
-        {
-          id: 'entretenimento',
-          title: 'Entretenimento',
-          cluster: 'Cultura & Repertório',
-          accentHex: '#EA5E86',
-          badgeHex: '#FCC4C0',
-          kpi: 'Avengers: Doomsday · US$ 1,54 bi global',
-          summary: 'Bilheteria, recepção crítica vs. público, bastidores de montagem e reposicionamento de franquias (incluindo o recorte do Venom na animação e transição na DC).',
-          links: [
-            { label: 'Box Office Mojo', url: 'https://www.boxofficemojo.com/' },
-            { label: 'Variety — Film', url: 'https://variety.com/v/film/' },
-            { label: 'Omelete — Filmes', url: 'https://www.omelete.com.br/filmes' }
-          ],
-          connections: ['Negócios', 'Música', 'Filosofia'],
-          defaultNote: 'Comparar curva de retenção pós-estreia com o histórico do MCU.'
-        },
-        {
-          id: 'politica',
-          title: 'Política',
-          cluster: 'Radar do Mundo',
-          accentHex: '#037F71',
-          badgeHex: '#DDF2B8',
-          kpi: 'LRF · SP Executivo em 41,29% da RCL',
-          summary: 'Federação, Três Poderes, dados do IBGE, limites da Lei de Responsabilidade Fiscal (LRF) e acompanhamento via Siconfi e Portal da Transparência.',
-          links: [
-            { label: 'Portal Gov.br — Responsabilidade Fiscal', url: 'https://www.gov.br/fazenda/pt-br/acesso-a-informacao/acoes-e-programas/responsabilidade-fiscal' },
-            { label: 'Tesouro Transparente — LRF', url: 'https://www.tesourotransparente.gov.br/temas/execucao-orcamentaria-e-financeira/lei-de-responsabilidade-fiscal-lrf' },
-            { label: 'IBGE', url: 'https://www.ibge.gov.br/' }
-          ],
-          connections: ['Tecnologia', 'Negócios', 'Filosofia'],
-          defaultNote: 'Checar fechamento do 5º e 6º bimestres para educação (mínimo 25%).'
-        },
-        {
-          id: 'tecnologia',
-          title: 'Tecnologia',
-          cluster: 'Radar do Mundo',
-          accentHex: '#57B1A8',
-          badgeHex: '#AECFD0',
-          kpi: 'ANPD · Fiscalização LGPD & Incidentes',
-          summary: 'Segurança digital, respostas a ataques hackers em grandes empresas, regulação de dados (ANPD/PF), IA e arquitetura de ferramentas pessoais.',
-          links: [
-            { label: 'ANPD — Gov.br', url: 'https://www.gov.br/anpd/pt-br' },
-            { label: 'Polícia Federal', url: 'https://www.gov.br/pf/pt-br' }
-          ],
-          connections: ['Política', 'Negócios'],
-          defaultNote: 'Separar papel regulatório (ANPD) da investigação criminal (PF).'
-        },
-        {
-          id: 'negocios',
-          title: 'Negócios',
-          cluster: 'Radar do Mundo',
-          accentHex: '#F49625',
-          badgeHex: '#FFD094',
-          kpi: 'Fusões, Orçamento & Modelos de Estúdio',
-          summary: 'Dinâmica de receita, fusões e reestruturações corporativas, impacto fiscal e sustentabilidade de cadeias produtivas.',
-          links: [
-            { label: 'The Hollywood Reporter', url: 'https://www.hollywoodreporter.com/c/movies/' },
-            { label: 'Deadline — Film', url: 'https://deadline.com/v/film/' }
-          ],
-          connections: ['Entretenimento', 'Política', 'Tecnologia'],
-          defaultNote: 'Cruzar reestruturação de estúdios com governança e metas de margem.'
-        },
-        {
-          id: 'livros',
-          title: 'Livros & Lista de Desejo',
-          cluster: 'Cultura & Repertório',
-          accentHex: '#EF6545',
-          badgeHex: '#F7E9B2',
-          kpi: 'Curadoria · Leituras & Wishlist',
-          summary: 'Obras em andamento, resenhas, indicações de compra e referências cruzadas para ensaios ou disciplinas.',
-          links: [
-            { label: 'Nexo Jornal', url: 'https://www.nexojornal.com.br/' }
-          ],
-          connections: ['Filosofia', 'Faculdade'],
-          defaultNote: 'Registrar título, motivo da compra e link antes de mover ao Notion.'
-        },
-        {
-          id: 'musica',
-          title: 'Música',
-          cluster: 'Cultura & Repertório',
-          accentHex: '#EA5E86',
-          badgeHex: '#F9D4F8',
-          kpi: 'Lançamentos · Trilhas & Cena',
-          summary: 'Álbuns, direção musical, bastidores de produção e conexões entre som, cinema e repertório cotidiano.',
-          links: [
-            { label: 'YouTube — Música', url: 'https://www.youtube.com/' }
-          ],
-          connections: ['Entretenimento', 'I\'m Just a Girl'],
-          defaultNote: 'Separar faixas de referência por clima/projeto.'
-        },
-        {
-          id: 'filosofia',
-          title: 'Filosofia',
-          cluster: 'Pessoal & Estudo',
-          accentHex: '#422F0E',
-          badgeHex: '#F9D4F8',
-          kpi: 'Conceitos · Ética & Estado',
-          summary: 'Debates sobre legitimidade, responsabilidade pública, estética e crítica cultural aplicados ao noticiário.',
-          links: [
-            { label: 'Stanford Encyclopedia of Philosophy', url: 'https://plato.stanford.edu/' }
-          ],
-          connections: ['Política', 'Entretenimento', 'Livros & Lista de Desejo'],
-          defaultNote: 'Anotar sempre a tensão entre norma legal e prática social.'
-        },
-        {
-          id: 'faculdade',
-          title: 'Faculdade',
-          cluster: 'Pessoal & Estudo',
-          accentHex: '#037F71',
-          badgeHex: '#AECFD0',
-          kpi: 'Pesquisa · Fichamentos & Prazos',
-          summary: 'Tópicos de disciplina, bibliografia, estudos de caso e rascunhos de argumentos para trabalhos.',
-          links: [
-            { label: 'SciELO Brasil', url: 'https://www.scielo.br/' }
-          ],
-          connections: ['Livros & Lista de Desejo', 'Política'],
-          defaultNote: 'Consolidar citações verificadas antes de arquivar no Notion.'
-        },
-        {
-          id: 'im-just-a-girl',
-          title: 'I\'m Just a Girl',
-          cluster: 'Pessoal & Estudo',
-          accentHex: '#F49625',
-          badgeHex: '#FCC4C0',
-          kpi: 'Estética · Cultura Pop & Rotina',
-          summary: 'Referências visuais, autocuidado, tendências leves e moodboards que equilibram a densidade analítica do dia.',
-          links: [
-            { label: 'Pinterest', url: 'https://www.pinterest.com/' }
-          ],
-          connections: ['Música', 'Entretenimento'],
-          defaultNote: 'Guardar referências de paleta e composição visual.'
-        }
-      ]
+    const CORES_TEMA = {
+      politica: "#ff5c8a",
+      entretenimento: "#a855f7",
+      tecnologia: "#00d4ff",
+      negocios: "#ffb020",
+      livros: "#38bdf8",
+      musica: "#10b981",
+      filosofia: "#f472b6",
+      faculdade: "#818cf8"
     };
 
-    /* =========================================================================
-       ESTADO & PERSISTÊNCIA SEGURA (try/catch)
-       ========================================================================= */
-    let activeCluster = 'Todos';
-    let searchQuery = '';
-    let activeModalCardId = null;
+    let todosTemas = [];
+    let ativoId = "todos";
 
-    function loadDashboardData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_DATA);
-        if (!raw) return structuredClone(DEFAULT_DASHBOARD_DATA);
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.cards) || parsed.cards.length === 0) {
-          return structuredClone(DEFAULT_DASHBOARD_DATA);
-        }
-        return parsed;
-      } catch (err) {
-        console.warn('Falha ao ler dados salvos; usando padrão.', err);
-        return structuredClone(DEFAULT_DASHBOARD_DATA);
-      }
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("backdrop");
+    const menuBtn = document.getElementById("menuBtn");
+
+    function fecharMenu() {
+      sidebar.classList.remove("open");
+      backdrop.classList.remove("open");
     }
 
-    function loadNotesMap() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_NOTES);
-        return raw ? JSON.parse(raw) : {};
-      } catch (err) {
-        console.warn('Falha ao ler notas locais.', err);
-        return {};
-      }
-    }
-
-    let dashboardData = loadDashboardData();
-    let notesMap = loadNotesMap();
-
-    function getCardNote(card) {
-      if (Object.prototype.hasOwnProperty.call(notesMap, card.id)) {
-        return notesMap[card.id];
-      }
-      return card.defaultNote || '';
-    }
-
-    function saveNote(cardId, text) {
-      notesMap[cardId] = text;
-      try {
-        localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(notesMap));
-      } catch (err) {
-        showToast('Não foi possível salvar no localStorage (limite ou bloqueio).');
-      }
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3000);
-    }
-
-    /* =========================================================================
-       RENDERIZAÇÃO (FILTROS & 9 CARDS)
-       ========================================================================= */
-    function renderClusterFilters() {
-      const container = document.getElementById('cluster-filters');
-      container.innerHTML = '';
-
-      CLUSTERS.forEach((cluster) => {
-        const isActive = cluster === activeCluster;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = cluster;
-        btn.className = [
-          'pill-btn rounded-2xl border-2 border-[#422F0E] px-4 py-2 text-xs font-bold sm:text-sm',
-          isActive
-            ? 'bg-[#422F0E] text-[#FAF6F0]'
-            : 'bg-white text-[#422F0E] hover:bg-[#F7E9B2]'
-        ].join(' ');
-        btn.addEventListener('click', () => {
-          activeCluster = cluster;
-          renderClusterFilters();
-          renderCards();
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    function renderCards() {
-      document.getElementById('meta-data').textContent =
-        `Briefing: ${dashboardData.updatedAt || '08:00'}`;
-
-      const grid = document.getElementById('cards-grid');
-      grid.innerHTML = '';
-
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = dashboardData.cards.filter((card) => {
-        const matchesCluster = activeCluster === 'Todos' || card.cluster === activeCluster;
-        if (!matchesCluster) return false;
-        if (!q) return true;
-        const haystack = [
-          card.title,
-          card.cluster,
-          card.kpi,
-          card.summary,
-          ...(card.connections || []),
-          ...(card.links || []).map((l) => l.label),
-          getCardNote(card)
-        ].join(' ').toLowerCase();
-        return haystack.includes(q);
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full rounded-3xl border-2 border-dashed border-[#422F0E]/40 bg-white/70 p-8 text-center">
-            <p class="text-sm font-semibold text-[#422F0E]">Nenhum card encontrado para esse filtro.</p>
-          </div>
-        `;
-        return;
-      }
-
-      filtered.forEach((card) => {
-        const article = document.createElement('article');
-        article.className = 'card-surface flex flex-col justify-between rounded-3xl border-2 border-[#422F0E] bg-[#FAF5EC] p-5';
-        article.style.borderTopWidth = '8px';
-        article.style.borderTopColor = card.accentHex || '#422F0E';
-
-        const linksHtml = (card.links || [])
-          .map((link) => `
-            <a href="${encodeURI(link.url)}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1 rounded-xl border border-[#422F0E]/30 bg-[#F7E9B2]/75 px-2.5 py-1 text-xs font-semibold text-[#422F0E] hover:bg-[#FFD094]">
-              ${escapeHtml(link.label)} ↗
-            </a>
-          `).join('');
-
-        const connHtml = (card.connections || [])
-          .map((conn) => `
-            <span class="rounded-full bg-[#EFE7D8] px-2.5 py-0.5 text-[11px] font-medium text-[#422F0E]/90 border border-[#422F0E]/20">
-              ${escapeHtml(conn)}
-            </span>
-          `).join('');
-
-        article.innerHTML = `
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <span class="inline-block rounded-full border border-[#422F0E]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#422F0E]"
-                    style="background-color: ${escapeAttr(card.badgeHex || '#F7E9B2')}">
-                ${escapeHtml(card.cluster)}
-              </span>
-              <button type="button" data-open-modal="${escapeAttr(card.id)}"
-                      class="rounded-xl border border-[#422F0E] bg-[#F7E9B2] px-2.5 py-1 text-xs font-bold text-[#422F0E] hover:bg-[#FFD094]">
-                Detalhes
-              </button>
-            </div>
-
-            <h2 class="mt-3 text-xl font-extrabold text-[#422F0E]">${escapeHtml(card.title)}</h2>
-            <p class="mt-1 text-xs font-bold text-[#037F71]">${escapeHtml(card.kpi || '')}</p>
-            <p class="mt-2.5 text-sm leading-relaxed text-[#422F0E]/90">${escapeHtml(card.summary || '')}</p>
-
-            <div class="mt-3.5 flex flex-wrap gap-1.5">${linksHtml}</div>
-
-            <div class="mt-3.5 flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-bold text-[#422F0E]/65">Conexões:</span>
-              ${connHtml}
-            </div>
-          </div>
-
-          <div class="mt-4 border-t border-[#422F0E]/15 pt-3.5">
-            <label for="note-${escapeAttr(card.id)}" class="block text-[11px] font-bold uppercase tracking-wider text-[#422F0E]/70">
-              Nota local
-            </label>
-            <textarea id="note-${escapeAttr(card.id)}" data-note-id="${escapeAttr(card.id)}" rows="2"
-                      class="mt-1.5 w-full rounded-2xl border border-[#422F0E]/40 bg-[#EFE7D8]/65 px-3 py-2 text-xs text-[#422F0E] focus:border-[#422F0E] focus:bg-white focus:outline-none"
-                      placeholder="Escreva aqui...">${escapeHtml(getCardNote(card))}</textarea>
-          </div>
-        `;
-
-        grid.appendChild(article);
-      });
-
-      // Listeners de notas em cada card
-      grid.querySelectorAll('textarea[data-note-id]').forEach((ta) => {
-        ta.addEventListener('input', (e) => {
-          const id = e.target.getAttribute('data-note-id');
-          saveNote(id, e.target.value);
-          if (activeModalCardId === id) {
-            document.getElementById('modal-note-textarea').value = e.target.value;
-          }
-        });
-      });
-
-      // Listeners para abrir modal de detalhes
-      grid.querySelectorAll('button[data-open-modal]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          openDetailModal(btn.getAttribute('data-open-modal'));
-        });
-      });
-    }
-
-    /* =========================================================================
-       MODAL DE DETALHES & COPIAR BLOCO PARA O NOTION
-       ========================================================================= */
-    function openDetailModal(cardId) {
-      const card = dashboardData.cards.find((c) => c.id === cardId);
-      if (!card) return;
-      activeModalCardId = card.id;
-
-      const modal = document.getElementById('detail-modal');
-      const clusterBadge = document.getElementById('modal-cluster');
-      clusterBadge.textContent = card.cluster;
-      clusterBadge.style.backgroundColor = card.badgeHex || '#F7E9B2';
-
-      document.getElementById('modal-title').textContent = card.title;
-      document.getElementById('modal-kpi').textContent = card.kpi || '';
-      document.getElementById('modal-summary').textContent = card.summary || '';
-
-      const linksUl = document.getElementById('modal-links');
-      linksUl.innerHTML = '';
-      (card.links || []).forEach((link) => {
-        const li = document.createElement('li');
-        li.innerHTML = `
-          <a href="${encodeURI(link.url)}" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-1.5 font-semibold text-[#037F71] underline decoration-[#037F71]/50 hover:text-[#422F0E]">
-            ${escapeHtml(link.label)} ↗
-          </a>
-        `;
-        linksUl.appendChild(li);
-      });
-
-      const connDiv = document.getElementById('modal-connections');
-      connDiv.innerHTML = '';
-      (card.connections || []).forEach((conn) => {
-        const span = document.createElement('span');
-        span.className = 'rounded-full border border-[#422F0E] bg-white px-3 py-1 text-xs font-semibold text-[#422F0E]';
-        span.textContent = conn;
-        connDiv.appendChild(span);
-      });
-
-      const noteArea = document.getElementById('modal-note-textarea');
-      noteArea.value = getCardNote(card);
-      noteArea.oninput = () => {
-        saveNote(card.id, noteArea.value);
-        const cardTa = document.querySelector(`textarea[data-note-id="${card.id}"]`);
-        if (cardTa) cardTa.value = noteArea.value;
-        document.getElementById('modal-save-status').textContent = 'Salvo no localStorage';
-      };
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeDetailModal() {
-      const modal = document.getElementById('detail-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      activeModalCardId = null;
-    }
-
-    function copyNotionBlock() {
-      const card = dashboardData.cards.find((c) => c.id === activeModalCardId);
-      if (!card) return;
-
-      const noteText = getCardNote(card).trim();
-      const linksLines = (card.links || [])
-        .map((l) => `- [${l.label}](${l.url})`)
-        .join('\n');
-      const connText = (card.connections || []).join(', ');
-
-      const notionMarkdown = [
-        `## ${card.title} (${card.cluster})`,
-        `- **Briefing:** ${dashboardData.updatedAt || '08:00'}`,
-        `- **KPI / Status:** ${card.kpi || '-'}`,
-        `- **Conexões:** ${connText || '-'}`,
-        `- **Resumo:** ${card.summary || '-'}`,
-        linksLines ? `**Fontes:**\n${linksLines}` : '',
-        noteText ? `**Minha nota:**\n${noteText}` : ''
-      ].filter(Boolean).join('\n');
-
-      let copied = false;
-      try {
-        const helper = document.createElement('textarea');
-        helper.value = notionMarkdown;
-        helper.setAttribute('readonly', '');
-        helper.style.position = 'fixed';
-        helper.style.opacity = '0';
-        document.body.appendChild(helper);
-        helper.select();
-        copied = document.execCommand('copy');
-        document.body.removeChild(helper);
-      } catch (err) {
-        copied = false;
-      }
-
-      if (copied) {
-        showToast('Bloco copiado para colar no Notion!');
-      } else {
-        showToast('Não foi possível copiar automaticamente neste ambiente.');
-      }
-    }
-
-    /* =========================================================================
-       IMPORTAR / EXPORTAR JSON (ATUALIZA DADOS SEM APAGAR NOTAS LOCAIS)
-       ========================================================================= */
-    function exportJson() {
-      try {
-        const payload = JSON.stringify(dashboardData, null, 2);
-        const blob = new Blob([payload], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'radar-da-vic-dashboard.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('JSON exportado com sucesso.');
-      } catch (err) {
-        showToast('Erro ao exportar JSON.');
-      }
-    }
-
-    function importJsonFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        try {
-          const parsed = JSON.parse(String(event.target.result || ''));
-          if (!Array.isArray(parsed.cards)) {
-            showToast('JSON inválido: esperado campo "cards".');
-            return;
-          }
-          dashboardData = parsed;
-          localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(dashboardData));
-          renderCards();
-          showToast('Dados atualizados! Notas locais preservadas.');
-        } catch (err) {
-          showToast('Não foi possível ler o arquivo JSON.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    /* =========================================================================
-       HELPERS DE SEGURANÇA (HTML ESCAPE)
-       ========================================================================= */
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str);
-    }
-
-    function normalizeHex(hex) {
-      const cleaned = String(hex || '').trim();
-      return /^#[0-9A-Fa-f]{6}$/.test(cleaned) ? cleaned.toUpperCase() : null;
-    }
-
-    function applyBackgroundHex(hex, persist = true) {
-      const valid = normalizeHex(hex);
-      if (!valid) {
-        showToast('Use um HEX válido de 6 dígitos, ex.: #EFE7D8');
-        return;
-      }
-      document.documentElement.style.setProperty('--bg-cream', valid);
-      document.body.style.backgroundColor = valid;
-      document.getElementById('input-bg-hex').value = valid;
-      document.getElementById('input-bg-picker').value = valid;
-      if (persist) {
-        try {
-          localStorage.setItem(STORAGE_KEY_BG, valid);
-        } catch (err) {
-          /* ignora */
-        }
-      }
-    }
-
-    function applyDashboardTitle(title, persist = true) {
-      const clean = String(title || '').trim() || DEFAULT_TITLE;
-      document.getElementById('dashboard-title').textContent = clean;
-      document.title = `${clean} — Dashboard Pessoal`;
-      document.getElementById('input-rename-title').value = clean;
-      if (persist) {
-        try {
-          localStorage.setItem(STORAGE_KEY_TITLE, clean);
-        } catch (err) {
-          /* ignora */
-        }
-      }
-    }
-
-    function copyPageUrl() {
-      const url = window.location.href || '';
-      let copied = false;
-      try {
-        const helper = document.createElement('textarea');
-        helper.value = url;
-        helper.setAttribute('readonly', '');
-        helper.style.position = 'fixed';
-        helper.style.opacity = '0';
-        document.body.appendChild(helper);
-        helper.select();
-        copied = document.execCommand('copy');
-        document.body.removeChild(helper);
-      } catch (err) {
-        copied = false;
-      }
-      if (copied) {
-        showToast('Link da página copiado! Para uso externo, publique o index.html no GitHub Pages/Netlify/Vercel.');
-      } else {
-        showToast('Abra em tela cheia ou use a URL do arquivo/deploy no navegador.');
-      }
-    }
-
-    function toggleFullscreenPage() {
-      const target = document.documentElement;
-      if (!document.fullscreenElement && target.requestFullscreen) {
-        target.requestFullscreen().catch(() => {
-          window.open(window.location.href, '_blank', 'noopener,noreferrer');
-        });
-      } else if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      } else {
-        window.open(window.location.href, '_blank', 'noopener,noreferrer');
-      }
-    }
-
-    /* =========================================================================
-       INICIALIZAÇÃO
-       ========================================================================= */
-    document.addEventListener('DOMContentLoaded', () => {
-      let savedTitle = DEFAULT_TITLE;
-      let savedBg = DEFAULT_BG_HEX;
-      try {
-        savedTitle = localStorage.getItem(STORAGE_KEY_TITLE) || DEFAULT_TITLE;
-        savedBg = normalizeHex(localStorage.getItem(STORAGE_KEY_BG)) || DEFAULT_BG_HEX;
-      } catch (err) {
-        /* ignora */
-      }
-
-      applyDashboardTitle(savedTitle, false);
-      applyBackgroundHex(savedBg, false);
-
-      renderClusterFilters();
-      renderCards();
-
-      document.getElementById('btn-save-title').addEventListener('click', () => {
-        applyDashboardTitle(document.getElementById('input-rename-title').value, true);
-        showToast('Nome do painel atualizado.');
-      });
-      document.getElementById('input-rename-title').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          applyDashboardTitle(e.target.value, true);
-          showToast('Nome do painel atualizado.');
-        }
-      });
-
-      document.getElementById('input-bg-picker').addEventListener('input', (e) => {
-        applyBackgroundHex(e.target.value, true);
-      });
-      document.getElementById('btn-apply-bg').addEventListener('click', () => {
-        applyBackgroundHex(document.getElementById('input-bg-hex').value, true);
-        showToast('Fundo atualizado.');
-      });
-      document.getElementById('btn-reset-bg').addEventListener('click', () => {
-        applyBackgroundHex(DEFAULT_BG_HEX, true);
-        showToast('Fundo resetado para #EFE7D8.');
-      });
-
-      document.getElementById('btn-open-fullscreen').addEventListener('click', toggleFullscreenPage);
-      document.getElementById('btn-copy-page-url').addEventListener('click', copyPageUrl);
-
-      document.getElementById('search-input').addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        renderCards();
-      });
-
-      document.getElementById('btn-export-json').addEventListener('click', exportJson);
-      document.getElementById('input-import-json').addEventListener('change', (e) => {
-        importJsonFile(e.target.files[0]);
-        e.target.value = '';
-      });
-
-      document.getElementById('btn-reset-notes').addEventListener('click', () => {
-        notesMap = {};
-        try {  
-          localStorage.removeItem(STORAGE_KEY_NOTES);
-        } catch (err) {
-          /* ignora */
-        }
-        renderCards();
-        showToast('Rascunhos locais removidos.');
-      });
-
-      document.getElementById('btn-close-modal').addEventListener('click', closeDetailModal);
-      document.getElementById('detail-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'detail-modal') closeDetailModal();
-      });
-      document.getElementById('btn-copy-notion').addEventListener('click', copyNotionBlock);
+    menuBtn?.addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+      backdrop.classList.toggle("open");
     });
+    backdrop?.addEventListener("click", fecharMenu);
+
+    function extrairTemas(data) {
+      if (Array.isArray(data)) return data;
+      if (Array.isArray(data.temas)) return data.temas;
+      if (Array.isArray(data.categorias)) return data.categorias;
+      if (Array.isArray(data.cards)) return data.cards;
+      return Object.entries(data)
+        .filter(([_, v]) => v && typeof v === "object")
+        .map(([k, v]) => ({ id: k, nome: v.nome || v.titulo || k, ...v }));
+    }
+
+    function renderizarSidebar() {
+      const nav = document.getElementById("navList");
+      const itens = [
+        { id: "todos", nome: "Todos os temas", cor: "#7c5cff" },
+        ...todosTemas.map((t, idx) => {
+          const chave = (t.id || t.nome || `tema-${idx}`).toLowerCase();
+          return {
+            id: chave,
+            nome: t.nome || t.titulo || t.id || `Tema ${idx + 1}`,
+            cor: t.cor || CORES_TEMA[chave] || "#7c5cff"
+          };
+        })
+      ];
+
+      nav.innerHTML = itens.map(item => `
+        <button class="nav-item ${ativoId === item.id ? "active" : ""}" data-id="${item.id}" type="button">
+          <span class="dot" style="background:${item.cor}"></span>
+          <span>${item.nome}</span>
+        </button>
+      `).join("");
+
+      nav.querySelectorAll(".nav-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ativoId = btn.dataset.id;
+          renderizarSidebar();
+          renderizarSecoes(true);
+          fecharMenu();
+        });
+      });
+    }
+
+    function renderizarSecoes(rolarParaTopo = false) {
+      const container = document.getElementById("sections");
+      const lista = ativoId === "todos"
+        ? todosTemas
+        : todosTemas.filter((t, idx) => ((t.id || t.nome || `tema-${idx}`).toLowerCase()) === ativoId);
+
+      if (!lista.length) {
+        container.innerHTML = `<div class="loading">Nenhum conteúdo para exibir.</div>`;
+        return;
+      }
+
+      container.innerHTML = lista.map((tema, idx) => {
+        const chave = (tema.id || tema.nome || `tema-${idx}`).toLowerCase();
+        const cor = tema.cor || CORES_TEMA[chave] || "#7c5cff";
+        const titulo = tema.nome || tema.titulo || tema.id || "Tema";
+        const resumo = tema.tldr || tema.resumo || tema.descricao || "";
+        const noticias = tema.noticias || tema.itens || tema.destaques || [];
+
+        const listaHtml = Array.isArray(noticias) && noticias.length
+          ? `<ul class="news-list">
+              ${noticias.map(n => {
+                if (typeof n === "string") return `<li>• ${n}</li>`;
+                const txt = n.titulo || n.texto || n.resumo || "";
+                const link = n.link || n.url || "";
+                const fonte = n.fonte ? ` <span style="color:#9aa4b2">(${n.fonte})</span>` : "";
+                return link
+                  ? `<li>• <a href="${link}" target="_blank" rel="noopener">${txt}</a>${fonte}</li>`
+                  : `<li>• ${txt}${fonte}</li>`;
+              }).join("")}
+            </ul>`
+          : "";
+
+        return `
+          <section class="section-card" id="sec-${chave}" style="border-left: 4px solid ${cor};">
+            <div class="section-top">
+              <span class="badge" style="color:${cor}; background:${cor}22;">${titulo}</span>
+            </div>
+            ${resumo ? `<p class="summary">${resumo}</p>` : ""}
+            ${listaHtml}
+          </section>
+        `;
+      }).join("");
+
+      if (rolarParaTopo) {
+        document.querySelector(".main")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    async function carregar() {
+      try {
+        const res = await fetch(`./dados.json?t=${Date.now()}`);
+        const data = await res.json();
+        const textoData = data.data_atualizacao
+          ? `Atualizado em ${data.data_atualizacao}`
+          : "Briefing diário carregado";
+        document.getElementById("updatedAt").textContent = textoData;
+        document.getElementById("sidebarDate").textContent = textoData;
+        todosTemas = extrairTemas(data);
+        renderizarSidebar();
+        renderizarSecoes(false);
+      } catch (e) {
+        document.getElementById("sections").innerHTML =
+          `<div class="error">Não foi possível carregar o dados.json.</div>`;
+      }
+    }
+
+    carregar();
   </script>
 </body>
 </html>
