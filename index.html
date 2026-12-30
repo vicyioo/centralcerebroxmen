@@ -348,7 +348,30 @@
     .modal-news { list-style: none; display: flex; flex-direction: column; gap: 8px; }
     .modal-news a { color: #67e8f9; text-decoration: none; }
     .modal-news a:hover { text-decoration: underline; }
+    .news-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
 
+    .news-link {
+      color: #99f6e4;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .news-link:hover {
+      text-decoration: underline;
+    }
+
+    .news-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
     textarea.note-area {
       width: 100%;
       min-height: 84px;
@@ -700,14 +723,41 @@
       document.getElementById("modalNote").value = state.notes[id] || "";
 
       const newsEl = document.getElementById("modalNews");
-      newsEl.innerHTML = t.noticias.map((n) => {
-        if (typeof n === "string") return `<li>• ${n}</li>`;
-        const titulo = n.titulo || n.texto || "Notícia";
-        const fonte = n.fonte ? ` (${n.fonte})` : "";
-        return n.link
-          ? `<li>• <a href="${n.link}" target="_blank" rel="noopener">${titulo}</a>${fonte}</li>`
-          : `<li>• ${titulo}${fonte}</li>`;
-      }).join("");
+      const BLOCKED_HOSTS = ["kineticharbor.com", "exemplo.com", "example.com"];
+
+newsEl.innerHTML = t.noticias.map((n) => {
+  if (typeof n === "string") {
+    return `<li class="news-item"><span>${n}</span></li>`;
+  }
+  const titulo = n.titulo || n.texto || "Notícia";
+  let host = n.fonte || "";
+  let safeUrl = "";
+
+  try {
+    const parsed = new URL(n.link);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      safeUrl = parsed.toString();
+      host = host || parsed.hostname.replace(/^www\./, "");
+    }
+  } catch (_) {}
+
+  const isBlocked = safeUrl && BLOCKED_HOSTS.some((d) => safeUrl.includes(d));
+  if (!safeUrl || isBlocked) {
+    return `
+      <li class="news-item">
+        <span>${titulo}</span>
+        <span class="news-meta">${host || "Fonte"} · ligação indisponível ou bloqueada</span>
+      </li>
+    `;
+  }
+
+  return `
+    <li class="news-item">
+      <a class="news-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${titulo} ↗</a>
+      <span class="news-meta">${host}</span>
+    </li>
+  `;
+}).join("");
 
       document.getElementById("modalBackdrop").classList.add("open");
     }
